@@ -1,0 +1,28 @@
+# Берёт свежую версию приложения «Studio BT Замер» с Netlify и кладёт её в index.html (для GitHub Pages).
+# Запускается при изменении файла VERSION и вручную (Actions → Run workflow).
+name: Синхронизация с Netlify
+on:
+  push:
+    branches: [main]
+    paths: [VERSION, .github/workflows/sync.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Скачать приложение
+        run: |
+          curl -fsSL "https://studiobt-zamer.netlify.app/?nocache=$(date +%s)" -o page.html
+          sed '/<!-- This site is hosted on Netlify/,/-->/d' page.html > index.html
+          rm page.html
+          touch .nojekyll
+          sha256sum index.html
+      - name: Сохранить
+        run: |
+          git config user.name "Studio BT"
+          git config user.email "studio-bt@users.noreply.github.com"
+          git add index.html .nojekyll
+          git diff --cached --quiet && echo "без изменений" || (git commit -m "Приложение замера: обновление с Netlify" && git push)
