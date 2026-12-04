@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio BT Замер</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a measurer on site, calm and exact
+   IDEA the Studio BT paper measuring blank: graph paper, a sketched plan, a numbered list of walls
+   PICTURE the live room plan on graph paper, then the elevation of the chosen wall with its openings
+   COLOUR white paper, Studio BT black ink, cashmere panels, one red ruler accent for warnings and the front wall
+   TYPE Golos Text (Cyrillic and Uzbek Latin)
+   LAYOUT laptop: plan left, wall editor right; phone: order, plan, wall tabs, editor, sticky save bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141413);--ink:light-dark(#16171a,#ece8e1);--mu:light-dark(#6f6a63,#a59f96);--pn:light-dark(#efe7db,#23211e);--ln:light-dark(#d9cfc1,#3a3631);--grid:light-dark(#ece6dc,#24221f);--ac:#c8402a;--ok:light-dark(#2f6f4e,#7fc29b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "Golos Text",system-ui,Arial,sans-serif;overflow-x:clip;padding-bottom:84px}
+header{display:flex;align-items:center;gap:12px;padding:12px max(16px,4vw);background:#16171a;color:#fff}
+.logo{display:flex;align-items:center;gap:8px;font-weight:500;letter-spacing:.2em;font-size:14px}
+.logo b{display:inline-grid;place-items:center;width:26px;height:26px;background:#fff;color:#16171a;font-size:11px;letter-spacing:0}
+header h1{font-size:18px;font-weight:500;margin:0 auto 0 4px;opacity:.85}
+.tg{display:flex;border:1px solid #555;border-radius:8px;overflow:hidden}
+.tg button{background:none;border:0;color:#fff;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:38px}
+.tg button.on{background:#fff;color:#16171a}
+main{max-width:1240px;margin:0 auto;padding:16px max(16px,4vw)}
+h2{font-size:20px;margin:22px 0 10px;font-weight:600;line-height:1.1}
+.pan{background:var(--pn);border-radius:12px;padding:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px 12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mu)}
+label.f span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+textarea{min-height:64px;resize:vertical}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+.fig{position:relative;height:clamp(300px,52vw,520px);background:var(--bg);border:1px solid var(--ln);border-radius:12px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.sticky{position:sticky;top:12px}
+.st{font-size:14px;margin-top:8px;color:var(--mu)}
+.st b.bad{color:var(--ac)}.st b.good{color:var(--ok)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button,.btn{flex:none;font:inherit;font-size:15px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button.fr{box-shadow:inset 0 -3px 0 var(--ac)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.dang{color:var(--ac)}
+.btn:disabled{opacity:.4}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.l3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0}
+.el{height:200px;margin-top:10px}
+.items{list-style:none;margin:10px 0 0;padding:0}
+.items li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.items li .t{flex:1}
+.items li .t small{display:block;color:var(--mu);font-size:13px}
+.items li.miss .t small{color:var(--ac)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.types h3{grid-column:1/-1;font-size:14px;color:var(--mu);margin:8px 0 0;font-weight:500}
+.types button{text-align:left;font:inherit;font-size:15px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:8px;padding:9px 10px;min-height:44px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.sw{width:12px;height:12px;border-radius:3px;flex:none}
+.ed{border:2px solid var(--ink);border-radius:12px;padding:14px;margin-top:10px;background:var(--bg)}
+.ed h3{margin:0 0 10px;font-size:17px}
+.hint{font-size:13px;color:var(--mu);margin:6px 0 0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--ln);padding:10px max(16px,4vw);display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar .msg{flex:1 1 160px;font-size:14px;color:var(--mu)}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.list li .t{flex:1}.list li.on .t{font-weight:600}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.dlg.on{display:flex}
+.dlg .box{background:var(--bg);width:min(560px,100%);max-height:86vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px}
+pre.js{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;max-height:160px;overflow:auto;background:var(--pn);padding:8px;border-radius:8px}
+svg text{font-family:"Golos Text",system-ui,sans-serif}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.sticky{position:static}}
+@media(prefers-reduced-motion:no-preference){.ed{animation:in .18s ease-out}@keyframes in{from{transform:translateY(6px);opacity:.4}}}
+.logo,.logo b,.tg{flex:none}
+header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:400px){header{gap:8px}.tg button{padding:8px 9px}}
+@media(max-width:350px){header h1{visibility:hidden}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">STUDIO <b>BT</b></div>
+  <h1 id="ttl">Замер</h1>
+  <div class="tg" role="group" aria-label="Язык"><button id="lru" class="on">RU</button><button id="luz">UZ</button><button id="laz">AZ</button><button id="len">EN</button></div>
+</header>
+<main>
+  <div class="row" style="justify-content:space-between">
+    <h2 id="hOrd" style="margin:6px 0 10px">Заказ</h2>
+    <div class="row"><button class="btn" id="bList">Замеры</button><button class="btn" id="bNew">+ Новый</button></div>
+  </div>
+  <div class="pan grid" id="fOrd"></div>
+  <div class="cols">
+    <div class="sticky">
+      <h2 id="hPlan">План помещения</h2>
+      <div class="fig" id="fig"><svg id="plan" role="img" aria-label="План"></svg></div>
+      <div class="st" id="stPlan"></div>
+      <div class="pan grid" style="margin-top:12px" id="fRoom"></div>
+    </div>
+    <div>
+      <h2 id="hWalls">Стены</h2>
+      <div class="hint" id="hWallsH"></div>
+      <div class="tabs" id="tabs" style="margin-top:8px"></div>
+      <div class="pan" id="wall" style="margin-top:10px"></div>
+    </div>
+  </div>
+  <h2 id="hNote">Примечания</h2>
+  <textarea id="note"></textarea>
+  <p class="hint" id="hStore"></p>
+</main>
+<div class="bar">
+  <div class="msg" id="msg"></div>
+  <button class="btn" id="bCopy">Копировать</button>
+  <button class="btn pri" id="bSave">Сохранить файл</button>
+  <button class="btn pri" id="bSend" style="display:none">Отправить в бот</button>
+</div>
+<div class="dlg" id="dlg"><div class="box" id="dlgBox"></div></div>
+<script>
+{
+const L = {
+  ttl:['Замер','O‘lchov'], ord:['Заказ','Buyurtma'], list:['Замеры','O‘lchovlar'], nw:['+ Новый','+ Yangi'],
+  order:['Заказ №','Buyurtma №'], product:['Изделие','Buyum'], client:['Ф.И.О. заказчика','Buyurtmachining F.I.Sh.'], phone:['Телефон','Telefon'],
+  address:['Адрес объекта','Obyekt manzili'], measurer:['Замерщик','O‘lchovchi'], date:['Дата замера','O‘lchov sanasi'],
+  plan:['План помещения','Xona rejasi'], room:['Помещение','Xona'], height:['Высота потолка, мм','Ship balandligi, mm'], thick:['Толщина стен, мм','Devor qalinligi, mm'],
+  nwalls:['Стен','Devorlar soni'], walls:['Стены','Devorlar'],
+  wallsH:['По порядку: каждая следующая стена — справа от предыдущей, если стоять к ней лицом. Длина в 3 местах — в Базис идёт меньшая. Все размеры — в мм.','Tartib bilan: har bir keyingi devor oldingisidan o‘ngda (unga qarab turganda). 3 joydagi uzunlikdan Bazisga eng kichigi o‘tadi. Barcha o‘lchamlar mm da.'],
+  wall:['Стена','Devor'], front:['Лицевая стена (вдоль неё мебель)','Asosiy devor (mebel shu devor bo‘ylab)'],
+  len:['Длина, мм','Uzunlik, mm'], len3:['Длина в 3 местах: верх, середина, низ','Uzunlik 3 joyda: yuqori, o‘rta, past'],
+  wh:['Высота стены, мм','Devor balandligi, mm'],
+  lean:['Завал, мм','Og‘ish, mm'], leanP:['на всю высоту','butun bo‘yiga'], leanD:['Верх стены уходит','Devor tepasi'],
+  leanIn:['в комнату','xona tomonga'], leanOut:['от комнаты','xonadan tashqariga'], ang:['Угол со следующей, °','Keyingisi bilan burchak, °'],
+  elems:['Элементы на стене','Devordagi elementlar'], add:['+ Добавить элемент','+ Element qo‘shish'], noel:['На этой стене ничего не отмечено','Bu devorda hech narsa belgilanmagan'],
+  w:['Ширина, мм','Eni, mm'], h:['Высота, мм','Balandligi, mm'], x:['От угла, мм','Burchakdan, mm'], xc:['От угла до центра, мм','Burchakdan markazgacha, mm'],
+  y:['От пола, мм','Poldan, mm'], yc:['От пола до центра, мм','Poldan markazgacha, mm'], d:['Выступ из стены, мм','Devordan chiqishi, mm'],
+  fromR:['Мерил от правого угла','O‘ng burchakdan o‘lchandi'], top:['Под потолок','Shipgacha'], full:['Во всю высоту','Butun balandlikda'],
+  cnt:['Количество в блоке','Blokdagi soni'], sill:['Вылет подоконника, мм','Podokonnik chiqishi, mm'], enote:['Примечание','Izoh'],
+  done:['Готово','Tayyor'], del:['Удалить','O‘chirish'], cancel:['Отмена','Bekor qilish'], pick:['Что на стене?','Devorda nima bor?'],
+  send:['Отправить в бот','Botga yuborish'],
+  fL:['От левого угла, мм','Chap burchakdan, mm'], fR:['От правого угла, мм','O‘ng burchakdan, mm'], fW:['Ширина, мм (пусто — между отступами)','Eni, mm (bo‘sh — chekinishlar orasida)'],
+  fY:['От пола, мм (цоколь / ножки)','Poldan, mm (sokol / oyoqchalar)'], fH:['Высота, мм','Balandligi, mm'], fD:['Глубина, мм','Chuqurligi, mm'], fG:['Зазор до потолка, мм','Shiftgacha bo‘shliq, mm'],
+  fTop:['До потолка','Shiftgacha'], fAll:['Во всю стену','Butun devor bo‘ylab'], fMiss:['не указана ширина или место','eni yoki joyi ko‘rsatilmagan'],
+  big:['Замер слишком большой для кнопки — сохраните файл и перешлите его боту','O‘lchov tugma uchun juda katta — faylni saqlang va botga yuboring'],
+  tgonly:['Кнопка работает, только если приложение открыто кнопкой «📐 Замер» в боте','Tugma faqat ilova botdagi «📐 Замер» tugmasi orqali ochilganda ishlaydi'],
+  notes:['Примечания','Izohlar'], save:['Сохранить файл','Faylni saqlash'], copy:['Копировать','Nusxa olish'],
+  closed:['Контур сходится','Kontur yopiladi'], gap:['Контур не сходится на','Kontur yopilmaydi:'], nolen:['не указана длина','uzunlik ko‘rsatilmagan'],
+  miss:['нет размеров или положения — в Базис не попадёт','o‘lcham yoki joyi yo‘q — Bazisga tushmaydi'],
+  saved:['Файл сохранён — перешлите его боту Studio BT в Telegram','Fayl saqlandi — uni Telegramdagi Studio BT botiga yuboring'],
+  copied:['Скопировано — вставьте текст в чат с ботом Studio BT','Nusxa olindi — matnni Studio BT boti chatiga joylang'],
+  nosave:['Не сохранилось — нажмите «Копировать» и вставьте боту','Saqlanmadi — «Nusxa olish»ni bosing va botga joylang'],
+  needord:['Укажите номер заказа и изделие','Buyurtma raqami va buyumni kiriting'],
+  store:['Замеры хранятся только в этом телефоне. После замера нажмите «Отправить в бот» — или сохраните файл и перешлите его боту.','O‘lchovlar faqat shu telefonda saqlanadi. O‘lchovdan so‘ng «Botga yuborish»ni bosing — yoki faylni saqlab, botga yuboring.'],
+  sure:['Удалить замер?','O‘lchov o‘chirilsinmi?'], open:['Открыть','Ochish'], dup:['Копия','Nusxa'], close:['Закрыть','Yopish'],
+  example:['пример','namuna'], mm:['мм','mm'], fl:['лицевая','asosiy']
+};
+const G = [
+  ['Проёмы','Ochiq joylar','#16171a',[['window','Окно','Deraza','o'],['door','Дверь','Eshik','o'],['arch','Проём','O‘tish joyi','o'],['balcony','Балконный блок','Balkon bloki','o']]],
+  ['Электрика','Elektr','#d29a1e',[['socket','Розетка','Rozetka','p'],['switch','Выключатель','O‘chirgich','p'],['lamp','Вывод света','Yoritish chiqishi','p'],['lan','ТВ / интернет','TV / internet','p'],['cable','Вывод кабеля','Kabel chiqishi','p'],['panel','Электрощит','Elektr shchiti','b']]],
+  ['Вода','Suv','#2a7fb8',[['cold','Холодная вода','Sovuq suv','p'],['hot','Горячая вода','Issiq suv','p'],['drain','Канализация','Kanalizatsiya','p'],['riser','Стояк','Stoyak','b'],['wmeter','Счётчик воды','Suv hisoblagichi','b']]],
+  ['Газ','Gaz','#c8402a',[['gaspipe','Газовая труба','Gaz quvuri','b'],['gasmeter','Газовый счётчик','Gaz hisoblagichi','b'],['gasvalve','Газовый кран','Gaz krani','p'],['boiler','Котёл / колонка','Qozon / kolonka','b']]],
+  ['Отопление и вентиляция','Isitish va ventilyatsiya','#8a5a9e',[['radiator','Радиатор','Radiator','b'],['heatpipe','Труба отопления','Isitish quvuri','b'],['vent','Вентканал','Ventilyatsiya','b'],['ventbox','Короб вентиляции','Ventilyatsiya qutisi','b']]],
+  ['Конструкции','Konstruksiyalar','#7a7266',[['beam','Ригель','Rigel','b'],['column','Колонна','Kolonna','b'],['box','Короб','Quti','b'],['ledge','Выступ','Chiqiq','b'],['niche','Ниша','Tokcha','b'],['apron','Фартук','Fartuk','b'],['other','Другое','Boshqa','b']]],
+  ["Мебель: кухня","Mebel: oshxona","#b8793a",[["k_base","Кухня: нижний ярус","Oshxona: pastki qator",'f'],["k_wall","Кухня: верхний ярус","Oshxona: yuqori qator",'f'],["k_mezz","Кухня: антресоли","Oshxona: antresol",'f'],["k_tall","Кухня: пенал","Oshxona: penal",'f'],["k_fridge","Холодильник","Muzlatgich",'f'],["k_stove","Плита","Plita",'f'],["k_sink","Мойка","Yuvish joyi",'f'],["k_island","Остров","Orol",'f']]],
+  ["Мебель: шкафы","Mebel: shkaflar","#5f8a45",[["w_slide","Шкаф-купе","Kupe shkaf",'f'],["w_swing","Распашной шкаф","Ochiladigan shkaf",'f'],["w_dress","Гардеробная","Garderob",'f'],["w_hall","Прихожая","Dahliz mebeli",'f']]],
+  ["Мебель: комнаты","Mebel: xonalar","#3f7aa0",[["r_tv","ТВ-зона","TV zonasi",'f'],["r_shelf","Стеллаж","Stellaj",'f'],["r_bed","Кровать","Karavot",'f'],["r_night","Тумба","Tumba",'f'],["r_desk","Стол","Stol",'f'],["r_kids","Детская","Bolalar mebeli",'f']]],
+  ["Мебель: ванная","Mebel: hammom","#7f62a8",[["b_vanity","Тумба под раковину","Rakovina tumbasi",'f'],["b_tall","Пенал (ванная)","Penal (hammom)",'f'],["b_mirror","Зеркало","Oyna",'f'],["b_inst","Инсталляция","Installyatsiya",'f']]]
+];
+const L2 = {"ttl": ["Ölçü", "Measure"], "ord": ["Sifariş", "Order"], "list": ["Ölçülər", "Measurements"], "nw": ["+ Yeni", "+ New"], "order": ["Sifariş №", "Order No."], "product": ["Məmulat", "Item"], "client": ["Sifarişçinin A.S.A.", "Client name"], "phone": ["Telefon", "Phone"], "address": ["Obyektin ünvanı", "Site address"], "measurer": ["Ölçən", "Measured by"], "date": ["Ölçü tarixi", "Date"], "plan": ["Otağın planı", "Room plan"], "room": ["Otaq", "Room"], "height": ["Tavanın hündürlüyü, mm", "Ceiling height, mm"], "thick": ["Divarların qalınlığı, mm", "Wall thickness, mm"], "nwalls": ["Divarlar", "Walls"], "walls": ["Divarlar", "Walls"], "wallsH": ["Ardıcıllıqla: hər növbəti divar əvvəlkindən sağdadır (ona üzü dayananda). 3 yerdəki uzunluqdan Bazisə ən kiçiyi gedir. Bütün ölçülər mm ilə.", "In order: each next wall is to the right of the previous one when you face it. Of the 3 lengths, the smallest goes to Bazis. All sizes in mm."], "wall": ["Divar", "Wall"], "front": ["Əsas divar (mebel bu divar boyunca)", "Front wall (furniture along it)"], "len": ["Uzunluq, mm", "Length, mm"], "len3": ["3 yerdə uzunluq: yuxarı, orta, aşağı", "Length at 3 points: top, middle, bottom"], "wh": ["Divarın hündürlüyü, mm", "Wall height, mm"], "lean": ["Əyilmə, mm", "Lean, mm"], "leanP": ["bütün hündürlüyə", "over full height"], "leanD": ["Divarın yuxarısı", "Top of wall leans"], "leanIn": ["otağa doğru", "into the room"], "leanOut": ["otaqdan kənara", "away from room"], "ang": ["Növbəti ilə bucaq, °", "Angle to next, °"], "elems": ["Divardakı elementlər", "Items on the wall"], "add": ["+ Element əlavə et", "+ Add item"], "noel": ["Bu divarda heç nə qeyd olunmayıb", "Nothing marked on this wall"], "w": ["En, mm", "Width, mm"], "h": ["Hündürlük, mm", "Height, mm"], "x": ["Küncdən, mm", "From corner, mm"], "xc": ["Küncdən mərkəzə, mm", "Corner to centre, mm"], "y": ["Döşəmədən, mm", "From floor, mm"], "yc": ["Döşəmədən mərkəzə, mm", "Floor to centre, mm"], "d": ["Divardan çıxıntı, mm", "Projection from wall, mm"], "fromR": ["Sağ küncdən ölçülüb", "Measured from right corner"], "top": ["Tavana qədər", "Up to ceiling"], "full": ["Bütün hündürlükdə", "Full height"], "cnt": ["Blokda sayı", "Count in block"], "sill": ["Pəncərə altlığının çıxıntısı, mm", "Sill projection, mm"], "enote": ["Qeyd", "Note"], "done": ["Hazır", "Done"], "del": ["Sil", "Delete"], "cancel": ["Ləğv et", "Cancel"], "pick": ["Divarda nə var?", "What is on the wall?"], "send": ["Bota göndər", "Send to bot"], "big": ["Ölçü düymə üçün çox böyükdür — faylı saxlayın və bota göndərin", "Too large for the button — save the file and send it to the bot"], "tgonly": ["Düymə yalnız tətbiq botdakı «📐 Замер» düyməsi ilə açılanda işləyir", "The button works only when the app is opened with «📐 Замер» in the bot"], "notes": ["Qeydlər", "Notes"], "save": ["Faylı saxla", "Save file"], "copy": ["Kopyala", "Copy"], "closed": ["Kontur bağlanır", "Outline closes"], "gap": ["Kontur bağlanmır:", "Outline is off by"], "nolen": ["uzunluq göstərilməyib", "length missing"], "miss": ["ölçü və ya yer yoxdur — Bazisə düşməyəcək", "no size or position — will not go to Bazis"], "saved": ["Fayl saxlanıldı — onu Telegramda Studio BT botuna göndərin", "File saved — send it to the Studio BT bot in Telegram"], "copied": ["Kopyalandı — mətni Studio BT botunun çatına yapışdırın", "Copied — paste the text into the Studio BT bot chat"], "nosave": ["Saxlanılmadı — «Kopyala» düyməsini basıb bota yapışdırın", "Not saved — tap «Copy» and paste it to the bot"], "needord": ["Sifariş nömrəsini və məmulatı daxil edin", "Enter the order number and item"], "store": ["Ölçülər yalnız bu telefonda saxlanılır. Ölçüdən sonra «Bota göndər» düyməsini basın — və ya faylı saxlayıb bota göndərin.", "Measurements are stored only on this phone. When done, tap «Send to bot» — or save the file and send it to the bot."], "sure": ["Ölçü silinsin?", "Delete this measurement?"], "open": ["Aç", "Open"], "dup": ["Surət", "Copy"], "close": ["Bağla", "Close"], "example": ["nümunə", "example"], "mm": ["mm", "mm"], "fl": ["əsas", "front"], "fL": ["Sol küncdən, mm", "From left corner, mm"], "fR": ["Sağ küncdən, mm", "From right corner, mm"], "fW": ["En, mm (boş — künclər arası)", "Width, mm (empty — between offsets)"], "fY": ["Döşəmədən, mm (sokl / ayaqlar)", "From floor, mm (plinth / legs)"], "fH": ["Hündürlük, mm", "Height, mm"], "fD": ["Dərinlik, mm", "Depth, mm"], "fG": ["Tavana qədər boşluq, mm", "Gap to ceiling, mm"], "fTop": ["Tavana qədər", "Up to ceiling"], "fAll": ["Bütün divar boyu", "Full wall length"], "fMiss": ["en və ya yer göstərilməyib", "no width or position"]};
+const G2 = [["Açıqlıqlar", "Openings"], ["Elektrik", "Electrical"], ["Su", "Water"], ["Qaz", "Gas"], ["İstilik və ventilyasiya", "Heating & ventilation"], ["Konstruksiyalar", "Structure"], ["Mebel: mətbəx", "Furniture: kitchen"], ["Mebel: şkaflar", "Furniture: wardrobes"], ["Mebel: otaqlar", "Furniture: rooms"], ["Mebel: vanna otağı", "Furniture: bathroom"]];
+const T2 = {"window": ["Pəncərə", "Window"], "door": ["Qapı", "Door"], "arch": ["Keçid", "Opening"], "balcony": ["Balkon bloku", "Balcony block"], "socket": ["Rozetka", "Socket"], "switch": ["Açar", "Switch"], "lamp": ["İşıq çıxışı", "Light outlet"], "lan": ["TV / internet", "TV / internet"], "cable": ["Kabel çıxışı", "Cable outlet"], "panel": ["Elektrik şiti", "Electrical panel"], "cold": ["Soyuq su", "Cold water"], "hot": ["İsti su", "Hot water"], "drain": ["Kanalizasiya", "Drain"], "riser": ["Stoyak", "Riser pipe"], "wmeter": ["Su sayğacı", "Water meter"], "gaspipe": ["Qaz borusu", "Gas pipe"], "gasmeter": ["Qaz sayğacı", "Gas meter"], "gasvalve": ["Qaz kranı", "Gas valve"], "boiler": ["Qazan / kolonka", "Boiler / water heater"], "radiator": ["Radiator", "Radiator"], "heatpipe": ["İstilik borusu", "Heating pipe"], "vent": ["Ventilyasiya kanalı", "Vent duct"], "ventbox": ["Ventilyasiya qutusu", "Vent box"], "beam": ["Tir", "Beam"], "column": ["Sütun", "Column"], "box": ["Qutu", "Box-in"], "ledge": ["Çıxıntı", "Ledge"], "niche": ["Taxça", "Niche"], "apron": ["Fartuk", "Backsplash"], "other": ["Digər", "Other"], "k_base": ["Mətbəx: alt sıra", "Kitchen: base units"], "k_wall": ["Mətbəx: üst sıra", "Kitchen: wall units"], "k_mezz": ["Mətbəx: antresol", "Kitchen: top units"], "k_tall": ["Mətbəx: penal", "Kitchen: tall unit"], "k_fridge": ["Soyuducu", "Fridge"], "k_stove": ["Plita", "Cooker"], "k_sink": ["Yuyucu", "Sink"], "k_island": ["Ada", "Island"], "w_slide": ["Kupe şkaf", "Sliding wardrobe"], "w_swing": ["Qapılı şkaf", "Hinged wardrobe"], "w_dress": ["Qarderob", "Walk-in closet"], "w_hall": ["Dəhliz mebeli", "Hallway unit"], "r_tv": ["TV zonası", "TV unit"], "r_shelf": ["Rəf", "Shelving"], "r_bed": ["Çarpayı", "Bed"], "r_night": ["Tumba", "Bedside table"], "r_desk": ["Masa", "Desk"], "r_kids": ["Uşaq mebeli", "Kids furniture"], "b_vanity": ["Lavabo tumbası", "Vanity unit"], "b_tall": ["Penal (vanna)", "Tall unit (bath)"], "b_mirror": ["Güzgü", "Mirror"], "b_inst": ["İnstalyasiya", "WC frame"]};
+const LANGS = ['ru', 'uz', 'az', 'en'];
+const LI = () => Math.max(0, LANGS.indexOf(S.lang));
+const TY = {}; G.forEach(g => g[3].forEach(t => TY[t[0]] = { ru: t[1], uz: t[2], k: t[3], c: g[2] }));
+const DEF = { window:[1200,1400,0,850], door:[800,2050,0,0], arch:[900,2100,0,0], balcony:[1600,2200,0,0], socket:[80,80,0,300], switch:[80,80,0,900], lamp:[80,80,0,2600], lan:[80,80,0,300], cable:[60,60,0,300], cold:[40,40,0,500], hot:[40,40,0,500], drain:[50,50,0,400], gasvalve:[60,60,0,1000] };
+const FDEF = { k_base:[1800,860,600,0], k_wall:[1800,720,320,1400], k_mezz:[1800,360,320,'',1], k_tall:[600,2100,600,0], k_fridge:[600,1850,650,0], k_stove:[600,860,600,0], k_sink:[800,860,600,0], k_island:[1800,900,900,0],
+  w_slide:[1800,'',600,0,1], w_swing:[1600,'',580,0,1], w_dress:[2000,'',500,0,1], w_hall:[1200,2200,400,0],
+  r_tv:[1800,500,400,0], r_shelf:[800,2000,350,0], r_bed:[1600,450,2000,0], r_night:[450,500,400,0], r_desk:[1200,750,600,0], r_kids:[2000,2000,500,0],
+  b_vanity:[800,850,450,0], b_tall:[400,1800,300,0], b_mirror:[800,800,30,1100], b_inst:[500,1120,200,0] };
+const WALL_TH = 120;   // толщина стен — всегда 120 мм (не регулируется)
+const KEY = 'studiobt.zamer.v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; };
+const uid = () => Math.random().toString(36).slice(2, 9);
+const today = () => { const d = new Date(), z = n => (n < 10 ? '0' : '') + n; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+let S = null;
+function sample() {
+  const it = (type, a) => Object.assign({ id: uid(), type, w: '', h: '', x: '', y: '', fromRight: false, top: false, d: '', count: 1, sill: '', note: '' }, a);
+  return { id: uid(), sample: true, order: '1024', product: 'Кухня', client: 'Каримова Дилноза', phone: '+998 90 123 45 67', address: 'Ташкент, Юнусабад 11, кв. 40', measurer: '', date: today(), height: 2700, thick: 150, front: 0, note: '',
+    walls: [
+      { len: '3200', len3: ['3204', '3200', '3202'], h: '', angle: 90, items: [it('window', { w: 1200, h: 1400, x: 1000, y: 850, sill: 250 }), it('socket', { w: 80, h: 80, x: 500, y: 1100, count: 2 }), it('cold', { w: 40, h: 40, x: 600, y: 550 }), it('drain', { w: 50, h: 50, x: 700, y: 450 })] },
+      { len: '2600', len3: ['', '', ''], h: '', angle: 90, items: [it('vent', { w: 150, h: 150, x: 300, y: 2300 }), it('gaspipe', { w: 40, h: 1800, x: 120, y: 900, d: 40 })] },
+      { len: '3200', len3: ['', '', ''], h: '', angle: 90, items: [it('door', { w: 800, h: 2050, x: 400, y: 0, fromRight: true })] },
+      { len: '2600', len3: ['', '', ''], h: '', angle: 90, items: [it('column', { w: 400, h: 2700, x: 0, y: 0, d: 300 })] }
+    ] };
+}
+function blank() {
+  const w = () => ({ len: '', len3: ['', '', ''], h: '', angle: 90, items: [] });
+  return { id: uid(), order: '', product: '', client: '', phone: '', address: '', measurer: S && S.measurer || '', date: today(), height: 2700, thick: 150, front: 0, note: '', walls: [w(), w(), w(), w()] };
+}
+function load() { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.list && v.list.length) return v; } catch (e) { } const m = sample(); return { lang: 'ru', list: [m], cur: m.id, wall: 0, measurer: '' }; }
+function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+S = load();
+const M = () => S.list.find(m => m.id === S.cur) || S.list[0];
+const t = k => { const i = LI(); if (i < 2) return (L[k] || [k, k])[i]; return (L2[k] || [])[i - 2] || (L[k] || [k])[0]; };
+const tName = (key, ru, uz) => { const i = LI(); return i === 0 ? ru : i === 1 ? uz : ((T2[key] || [])[i - 2] || ru); };
+const gName = (gi) => { const i = LI(), g = G[gi]; return i < 2 ? g[i] : ((G2[gi] || [])[i - 2] || g[0]); };
+const tn = ty => TY[ty] ? tName(ty, TY[ty].ru, TY[ty].uz) : ty;
+
+// ---------- список мебели из Google-таблицы «Studio BT. Изделия для замера» ----------
+// Столбцы: Группа | Изделие | Ширина | Высота | Глубина | От пола | До потолка | Узбекский | Азербайджанский | Английский.
+// Список берётся при каждом открытии; без интернета — последний загруженный (или встроенный).
+const CAT_URL = 'https://docs.google.com/spreadsheets/d/1DJTgWXeUwpH2jwC5vhH0Z0pQV8nzXDt28b_mSQKeRB8/gviz/tq?tqx=out:csv&gid=0';
+const CAT_KEY = 'studiobt.zamer.cat';
+const NF = G.findIndex(g => g[3].some(x => x[3] === 'f'));        // с этой группы в G — мебель
+const FG = { 'кухня': ['Oshxona', 'Mətbəx', 'Kitchen', '#b8793a'], 'шкафы': ['Shkaflar', 'Şkaflar', 'Wardrobes', '#5f8a45'], 'комнаты': ['Xonalar', 'Otaqlar', 'Rooms', '#3f7aa0'], 'ванная': ['Hammom', 'Vanna otağı', 'Bathroom', '#7f62a8'] };
+const FPAL = ['#a0603a', '#4f7f7a', '#8a6f2a', '#6a5a9a', '#9a4f6a'];
+function csvRows(txt) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (q) { if (c === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; } else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(v => String(v).trim()));
+}
+function fkey(grp, name) { let h = 5381; const s = (grp + '/' + name).toLowerCase(); for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return 'f_' + h.toString(36); }
+function applyCat(rows) {
+  if (!rows || rows.length < 2) return false;
+  const hd = rows[0].map(v => String(v).toLowerCase()), col = re => hd.findIndex(v => re.test(v));
+  const c = { g: col(/групп/), n: col(/издел|назв/), w: col(/шир/), h: col(/выс/), d: col(/глуб/), y: col(/пол[ау]?$|от пола/), t: col(/потол/), uz: col(/узб/), az: col(/азерб/), en: col(/англ/) };
+  if (c.g < 0 || c.n < 0) return false;
+  const groups = [], gi = {};
+  rows.slice(1).forEach(r => {
+    const v = i => i >= 0 ? String(r[i] == null ? '' : r[i]).trim() : '', grp = v(c.g), name = v(c.n); if (!grp || !name) return;
+    const gk = grp.toLowerCase(); if (!(gk in gi)) { gi[gk] = groups.length; groups.push({ name: grp, items: [] }); }
+    const n = x => { const q = parseFloat(String(x).replace(',', '.').replace(/\s/g, '')); return isFinite(q) ? q : ''; };
+    groups[gi[gk]].items.push({ name, uz: v(c.uz), az: v(c.az), en: v(c.en), w: n(v(c.w)), h: n(v(c.h)), d: n(v(c.d)), y: n(v(c.y)), top: /^(да|yes|ha|1|\+)/i.test(v(c.t)) });
+  });
+  if (!groups.length) return false;
+  G.length = NF; G2.length = Math.min(G2.length, NF);
+  groups.forEach((g, k) => {
+    const fg = FG[g.name.toLowerCase()] || [g.name, g.name, g.name, FPAL[k % FPAL.length]];
+    G.push(['Мебель: ' + g.name.toLowerCase(), 'Mebel: ' + fg[0].toLowerCase(), fg[3], g.items.map(x => {
+      const key = fkey(g.name, x.name);
+      TY[key] = { ru: x.name, uz: x.uz || x.name, k: 'f', c: fg[3], grp: g.name };
+      T2[key] = [x.az || x.name, x.en || x.name];
+      FDEF[key] = [x.w, x.h, x.d, x.y === '' ? (x.top ? '' : 0) : x.y, x.top ? 1 : 0];
+      return [key, x.name, x.uz || x.name, 'f'];
+    })]);
+    G2[NF + k] = ['Mebel: ' + fg[1].toLowerCase(), 'Furniture: ' + fg[2].toLowerCase()];
+  });
+  return true;
+}
+try { applyCat(JSON.parse(localStorage.getItem(CAT_KEY) || 'null')); } catch (e) { }
+function loadCat() {
+  fetch(CAT_URL + '&t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(txt => {
+    if (/^\s*</.test(txt)) return;                                  // не CSV (таблица закрыта)
+    const rows = csvRows(txt);
+    if (applyCat(rows)) { try { localStorage.setItem(CAT_KEY, JSON.stringify(rows)); } catch (e) { } if (EDIT && EDIT.pick) renderEdit(); }
+  }).catch(() => { });
+}
+
+// ---------- геометрия: как в «Замер в Базис» ----------
+function wallL(w) { const v = [w.len, ...(w.len3 || [])].map(num).filter(x => x > 0); return v.length ? Math.min(...v) : 0; }   // меньшая из всех длин
+function order(m) { const n = m.walls.length, f = Math.min(Math.max(m.front || 0, 0), n - 1); return m.walls.map((w, i) => m.walls[(i + f) % n]); }
+function pts(ws) { const p = [[0, 0]]; let a = 0, x = 0, y = 0; ws.forEach(w => { const l = wallL(w) || 0; x += l * Math.cos(a); y += l * Math.sin(a); p.push([x, y]); a += (180 - (num(w.angle) ?? 90)) * Math.PI / 180; }); return p; }
+// мебель: по горизонтали — ширина и/или отступы от углов; по вертикали — от пола, высота и/или «до потолка» с зазором
+function fgeom(it, Lw, Hw) {
+  const l = num(it.x), r = num(it.xr), w = num(it.w), y = num(it.y), h = num(it.h), gt = num(it.gt) || 0;
+  let x0 = null, ww = null;
+  if (w > 0 && l != null) { x0 = l; ww = w; } else if (w > 0 && r != null) { x0 = Lw - r - w; ww = w; } else if (l != null && r != null) { x0 = l; ww = Lw - l - r; }
+  let y0 = null, hh = null;
+  if (it.top) { if (h > 0) { hh = h; y0 = Hw - gt - h; } else if (y != null) { y0 = y; hh = Hw - gt - y; } }
+  else if (h > 0) { y0 = y || 0; hh = h; }
+  return { x0: x0 ?? 0, y0: y0 ?? 0, w: ww > 0 ? ww : 0, h: hh > 0 ? hh : 0, d: num(it.d) || 0 };
+}
+function geom(it, Lw, Hw) {
+  if ((TY[it.type] || {}).k === 'f') return fgeom(it, Lw, Hw);
+  const k = (TY[it.type] || {}).k, u = num(it.w) || 0, h = num(it.h) || 0, x = num(it.x) || 0; let y = num(it.y) || 0;
+  if (k === 'p') { const c = Math.max(1, Math.round(num(it.count) || 1)), w = u * c, cx = it.fromRight ? Lw - x : x; return { x0: cx - w / 2, y0: y - h / 2, w, h }; }
+  if (it.top) y = Hw - h;
+  return { x0: it.fromRight ? Lw - x - u : x, y0: y, w: u, h };
+}
+const placed = it => { if ((TY[it.type] || {}).k === 'f') { const w = M().walls.find(v => v.items.indexOf(it) >= 0) || {}, g = fgeom(it, wallL(w) || 3000, num(w.h) || num(M().height) || 2700); return g.w > 0 && g.h > 0; }
+  return num(it.x) != null && (num(it.y) != null || it.top) && num(it.w) > 0 && num(it.h) > 0; };
+function wname(i, n) { if (i === 0) return t('fl'); return t('wall') + ' ' + (i + 1); }
+
+// ---------- поля заказа и помещения ----------
+function fld(id, key, val, type, wide) { return '<label class="f"' + (wide ? ' style="grid-column:1/-1"' : '') + '><span>' + esc(t(key)) + '</span><input id="' + id + '" ' + (type || '') + ' value="' + esc(val) + '"></label>'; }
+function renderOrd() {
+  const m = M();
+  $('fOrd').innerHTML = fld('o_order', 'order', m.order, 'inputmode="numeric"') + fld('o_product', 'product', m.product) + fld('o_client', 'client', m.client) +
+    fld('o_phone', 'phone', m.phone, 'type="tel"') + fld('o_address', 'address', m.address, '', 1) + fld('o_measurer', 'measurer', m.measurer) + fld('o_date', 'date', m.date, 'type="date"');
+  ['order', 'product', 'client', 'phone', 'address', 'measurer', 'date'].forEach(k => $('o_' + k).oninput = e => { m[k] = e.target.value; if (k === 'measurer') S.measurer = m[k]; delete m.sample; store(); msg(); });
+  $('fRoom').innerHTML = fld('r_h', 'height', m.height, 'inputmode="decimal"') +
+    '<label class="f"><span>' + esc(t('nwalls')) + '</span><select id="r_n">' + [2, 3, 4, 5, 6, 7, 8].map(n => '<option' + (n === m.walls.length ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
+  $('r_h').oninput = e => { m.height = e.target.value; store(); draw(); drawEl(); };
+  $('r_n').onchange = e => { const n = +e.target.value; while (m.walls.length < n) m.walls.push({ len: '', len3: ['', '', ''], h: '', angle: 90, items: [] }); m.walls.length = n; if (m.front >= n) m.front = 0; if (S.wall >= n) S.wall = 0; store(); renderWalls(); draw(); msg(); };
+  $('note').value = m.note || ''; $('note').oninput = e => { m.note = e.target.value; store(); };
+}
+
+// ---------- план ----------
+function draw() {
+  const s = $('plan'), W = s.clientWidth, H = s.clientHeight, m = M(); if (!W || !H) return;
+  const ws = order(m), p = pts(ws), n = ws.length, TH = WALL_TH;
+  const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+  const mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const pad = 56, sc = Math.min((W - 2 * pad) / Math.max(mxx - mnx, 500), (H - 2 * pad) / Math.max(mxy - mny, 500));
+  const ox = (W - (mxx - mnx) * sc) / 2 - mnx * sc, oy = (H - (mxy - mny) * sc) / 2 - mny * sc;
+  const P = q => [ox + q[0] * sc, oy + q[1] * sc];
+  let g = '<defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="var(--grid)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#gp)"/>';
+  const poly = p.slice(0, n).map(P).map(q => q.join(',')).join(' ');
+  g += '<polygon points="' + poly + '" fill="var(--pn)" opacity=".7"/>';
+  const wi = S.wall, fi = Math.min(Math.max(m.front || 0, 0), n - 1);
+  ws.forEach((w, k) => {
+    const i = (k + fi) % n, a = P(p[k]), b = P(p[k + 1]), Lw = wallL(w), Hw = num(w.h) || num(m.height) || 2700;
+    const dx = b[0] - a[0], dy = b[1] - a[1], ln = Math.hypot(dx, dy) || 1, ux = dx / ln, uy = dy / ln, nx = uy, ny = -ux;
+    const tw = Math.max(4, TH * sc), sel = i === wi, fr = k === 0;
+    g += '<polygon points="' + [a, b, [b[0] + nx * tw, b[1] + ny * tw], [a[0] + nx * tw, a[1] + ny * tw]].map(q => q.join(',')).join(' ') + '" fill="' + (fr ? 'var(--ac)' : 'var(--ink)') + '" opacity="' + (sel ? 1 : .78) + '"/>';
+    (w.items || []).forEach(it => {
+      if (!placed(it) || !Lw) return; const T = TY[it.type] || {}, gg = geom(it, Lw, Hw);
+      const s0 = Math.max(0, gg.x0) * sc, s1 = Math.min(Lw, gg.x0 + gg.w) * sc; if (s1 <= s0) return;
+      const q0 = [a[0] + ux * s0, a[1] + uy * s0], q1 = [a[0] + ux * s1, a[1] + uy * s1];
+      if (T.k === 'f') { const dd = Math.max(3, (gg.d || 300) * sc); g += '<polygon points="' + [q0, q1, [q1[0] - nx * dd, q1[1] - ny * dd], [q0[0] - nx * dd, q0[1] - ny * dd]].map(q => q.join(',')).join(' ') + '" fill="' + T.c + '" fill-opacity=".28" stroke="' + T.c + '" stroke-width="1.5" stroke-dasharray="4 3"/>'; }
+      else if (T.k === 'o') g += '<polygon points="' + [q0, q1, [q1[0] + nx * tw, q1[1] + ny * tw], [q0[0] + nx * tw, q0[1] + ny * tw]].map(q => q.join(',')).join(' ') + '" fill="var(--bg)" stroke="' + T.c + '" stroke-width="1.5"/>';
+      else g += '<circle cx="' + ((q0[0] + q1[0]) / 2 - nx * 7) + '" cy="' + ((q0[1] + q1[1]) / 2 - ny * 7) + '" r="5" fill="' + T.c + '"/>';
+    });
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, lx = mx - nx * 24, ly = my - ny * 24, ang = Math.atan2(dy, dx) * 180 / Math.PI, up = ang > 90 || ang < -90 ? ang + 180 : ang;
+    g += '<g class="wl" data-i="' + i + '" style="cursor:pointer"><rect x="' + (mx + nx * (tw + 16) - 13) + '" y="' + (my + ny * (tw + 16) - 13) + '" width="26" height="26" rx="13" fill="' + (sel ? 'var(--ink)' : 'var(--bg)') + '" stroke="var(--ink)"/>' +
+      '<text x="' + (mx + nx * (tw + 16)) + '" y="' + (my + ny * (tw + 16) + 5) + '" text-anchor="middle" font-size="14" font-weight="600" fill="' + (sel ? 'var(--bg)' : 'var(--ink)') + '">' + (i + 1) + '</text></g>';
+    g += '<text x="' + lx + '" y="' + ly + '" text-anchor="middle" dominant-baseline="middle" font-size="14" fill="' + (Lw ? 'var(--ink)' : 'var(--ac)') + '" transform="rotate(' + up + ' ' + lx + ' ' + ly + ')" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">' + (Lw ? Math.round(Lw) : '?') + '</text>';
+    const ag = num(w.angle) ?? 90; if (Math.abs(ag - 90) > .5 && k < n - 1 + (n >= 3 ? 1 : 0)) g += '<text x="' + (b[0] - nx * 14 - ux * 14) + '" y="' + (b[1] - ny * 14 - uy * 14) + '" font-size="13" fill="var(--mu)" text-anchor="middle">' + ag + '°</text>';
+  });
+  const gap = n >= 3 ? Math.hypot(p[n][0], p[n][1]) : 0;
+  if (n >= 3 && gap >= 5) { const e = P(p[n]), o = P(p[0]); g += '<line x1="' + e[0] + '" y1="' + e[1] + '" x2="' + o[0] + '" y2="' + o[1] + '" stroke="var(--ac)" stroke-width="2" stroke-dasharray="5 4"/>'; }
+  s.innerHTML = g;
+  s.querySelectorAll('.wl').forEach(el => el.onclick = () => { S.wall = +el.dataset.i; store(); renderWalls(); draw(); });
+  const miss = m.walls.map((w, i) => wallL(w) ? '' : (i + 1)).filter(Boolean);
+  $('stPlan').innerHTML = miss.length ? '<b class="bad">' + esc(t('wall')) + ' ' + miss.join(', ') + ': ' + esc(t('nolen')) + '</b>' :
+    n < 3 ? '' : gap < 5 ? '<b class="good">' + esc(t('closed')) + '</b>' : '<b class="bad">' + esc(t('gap')) + ' ' + Math.round(gap) + ' ' + esc(t('mm')) + '</b>';
+}
+const ro = new ResizeObserver(() => { draw(); drawEl(); }); ro.observe($('fig'));
+
+// ---------- стены ----------
+let EDIT = null;
+function renderWalls() {
+  const m = M(), n = m.walls.length; if (S.wall >= n) S.wall = 0;
+  $('tabs').innerHTML = m.walls.map((w, i) => '<button data-i="' + i + '" class="' + (i === S.wall ? 'on ' : '') + (i === m.front ? 'fr' : '') + '">' + (i + 1) + (wallL(w) ? ' · ' + Math.round(wallL(w)) : '') + '</button>').join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { S.wall = +b.dataset.i; EDIT = null; store(); renderWalls(); draw(); });
+  const w = m.walls[S.wall], i = S.wall;
+  $('wall').innerHTML = '<div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:18px">' + esc(t('wall')) + ' ' + (i + 1) + '</h3>' +
+    '<label class="chk"><input type="checkbox" id="w_fr"' + (m.front === i ? ' checked' : '') + '>' + esc(t('front')) + '</label></div>' +
+    '<label class="f" style="margin-top:8px"><span>' + esc(t('len3')) + '</span></label><div class="l3">' + [0, 1, 2].map(k => '<input id="w_l' + k + '" inputmode="decimal" value="' + esc(w.len3[k]) + '" aria-label="' + esc(t('len')) + ' ' + (k + 1) + '">').join('') + '</div>' +
+    '<div class="grid" style="margin-top:10px">' + fld('w_len', 'len', w.len, 'inputmode="decimal"') + fld('w_h', 'wh', w.h, 'inputmode="decimal" placeholder="' + esc(m.height) + '"') + fld('w_a', 'ang', w.angle, 'inputmode="decimal"') + '</div>' +
+    '<div class="grid" style="margin-top:10px">' + fld('w_ln', 'lean', w.lean || '', 'inputmode="decimal" placeholder="' + esc(t('leanP')) + '"') +
+    '<label class="f"><span>' + esc(t('leanD')) + '</span><select id="w_ld"><option value="in"' + (w.leanOut ? '' : ' selected') + '>' + esc(t('leanIn')) + '</option><option value="out"' + (w.leanOut ? ' selected' : '') + '>' + esc(t('leanOut')) + '</option></select></label></div>' +
+    '<div class="fig el" id="elf"><svg id="el"></svg></div>' +
+    '<h3 style="margin:14px 0 0;font-size:16px">' + esc(t('elems')) + '</h3><ul class="items" id="its"></ul>' +
+    '<div class="row" style="margin-top:8px"><button class="btn" id="bAdd">' + esc(t('add')) + '</button></div><div id="edit"></div>';
+  $('w_fr').onchange = e => { if (e.target.checked) m.front = i; else if (m.front === i) m.front = 0; store(); renderWalls(); draw(); };
+  [0, 1, 2].forEach(k => $('w_l' + k).oninput = e => { w.len3[k] = e.target.value; upd(); });
+  $('w_len').oninput = e => { w.len = e.target.value; upd(); };
+  $('w_h').oninput = e => { w.h = e.target.value; store(); drawEl(); };
+  $('w_ln').oninput = e => { w.lean = e.target.value; store(); };
+  $('w_ld').onchange = e => { w.leanOut = e.target.value === 'out'; store(); };
+  $('w_a').oninput = e => { w.angle = num(e.target.value) ?? 90; store(); draw(); };
+  function upd() { delete m.sample; store(); draw(); drawEl(); const b = $('tabs').children[i]; if (b) b.textContent = (i + 1) + (wallL(w) ? ' · ' + Math.round(wallL(w)) : ''); msg(); }
+  $('bAdd').onclick = () => { EDIT = { pick: true }; renderEdit(); };
+  new ResizeObserver(drawEl).observe($('elf'));
+  renderItems(); renderEdit();
+}
+function renderItems() {
+  const w = M().walls[S.wall];
+  $('its').innerHTML = w.items.length ? w.items.map((it, k) => {
+    const T = TY[it.type] || {}, ok = placed(it);
+    if (T.k === 'f') {
+      const w0 = M().walls[S.wall], Lw0 = wallL(w0) || 3000, Hw0 = num(w0.h) || num(M().height) || 2700, fg = fgeom(it, Lw0, Hw0);
+      const sub = ok ? Math.round(fg.w) + '×' + Math.round(fg.h) + '×' + (Math.round(fg.d) || '?') + ' · ← ' + Math.round(fg.x0) + ' · → ' + Math.round(Lw0 - fg.x0 - fg.w) + ' · ↑ ' + Math.round(fg.y0) + (it.top ? ' · ⤒ ' + (num(it.gt) || 0) : '') + (it.note ? ' · ' + it.note : '') : t('fMiss');
+      return '<li class="' + (ok ? '' : 'miss') + '"><span class="sw" style="background:' + T.c + ';opacity:.6"></span><span class="t">' + esc(tn(it.type)) + '<small>' + esc(sub) + '</small></span><button class="btn" data-k="' + k + '">✎</button></li>';
+    }
+    const sz = (num(it.w) || '?') + '×' + (num(it.h) || '?') + (T.k === 'p' && num(it.count) > 1 ? ' ×' + num(it.count) : '');
+    const pos = it.top ? t('top').toLowerCase() : (T.k === 'p' ? t('yc') : t('y')).replace(/, мм|, mm/, '') + ' ' + (num(it.y) ?? '?');
+    return '<li class="' + (ok ? '' : 'miss') + '"><span class="sw" style="background:' + T.c + '"></span><span class="t">' + esc(tn(it.type)) + ' ' + esc(sz) +
+      '<small>' + (ok ? esc((it.fromRight ? '← ' : '') + (num(it.x) ?? '?') + ' · ' + pos + (it.note ? ' · ' + it.note : '')) : esc(t('miss'))) + '</small></span><button class="btn" data-k="' + k + '">✎</button></li>';
+  }).join('') : '<li><span class="t" style="color:var(--mu)">' + esc(t('noel')) + '</span></li>';
+  $('its').querySelectorAll('button').forEach(b => b.onclick = () => { EDIT = { k: +b.dataset.k }; renderEdit(); });
+}
+function renderEdit() {
+  const box = $('edit'), w = M().walls[S.wall];
+  if (!EDIT) { box.innerHTML = ''; return; }
+  if (EDIT.pick) {
+    box.innerHTML = '<div class="ed"><h3>' + esc(t('pick')) + '</h3><div class="types">' + G.map((g, gi) => '<h3>' + esc(gName(gi)) + '</h3>' +
+      g[3].map(x => '<button data-t="' + x[0] + '"><span class="sw" style="background:' + g[2] + '"></span>' + esc(tName(x[0], x[1], x[2])) + '</button>').join('')).join('') +
+      '</div><div class="row" style="margin-top:10px"><button class="btn" id="eX">' + esc(t('cancel')) + '</button></div></div>';
+    box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+      const ty = b.dataset.t, d = DEF[ty] || ['', '', '', ''];
+      if ((TY[ty] || {}).k === 'f') { const f = FDEF[ty] || ['', '', '', 0]; w.items.push({ id: uid(), type: ty, w: f[0], h: f[1], d: f[2], x: 0, xr: '', y: f[3], top: !!f[4], gt: f[4] ? 0 : '', note: '' }); EDIT = { k: w.items.length - 1 }; store(); renderItems(); renderEdit(); drawEl(); draw(); return; }
+      w.items.push({ id: uid(), type: ty, w: d[0], h: d[1], x: '', y: d[3] === 0 || d[3] ? d[3] : '', fromRight: false, top: ty === 'beam', d: '', count: 1, sill: '', note: '' });
+      EDIT = { k: w.items.length - 1 }; store(); renderItems(); renderEdit(); drawEl(); draw();
+    });
+    $('eX').onclick = () => { EDIT = null; renderEdit(); };
+    box.scrollIntoView({ block: 'nearest' }); return;
+  }
+  const it = w.items[EDIT.k]; if (!it) { EDIT = null; box.innerHTML = ''; return; }
+  const T = TY[it.type] || {}, p = T.k === 'p', o = T.k === 'o';
+  if (T.k === 'f') { furnEdit(box, w, it, T); return; }
+  const f = (id, key, val) => '<label class="f"><span>' + esc(t(key)) + '</span><input id="' + id + '" inputmode="decimal" value="' + esc(val) + '"></label>';
+  box.innerHTML = '<div class="ed"><h3><span class="sw" style="background:' + T.c + ';display:inline-block;margin-right:6px"></span>' + esc(tn(it.type)) + '</h3><div class="grid">' +
+    f('e_w', 'w', it.w) + f('e_h', 'h', it.h) + f('e_x', p ? 'xc' : 'x', it.x) + (it.top ? '' : f('e_y', p ? 'yc' : 'y', it.y)) +
+    (!p && !o ? f('e_d', 'd', it.d) : '') + (p ? f('e_c', 'cnt', it.count) : '') + (it.type === 'window' ? f('e_s', 'sill', it.sill) : '') +
+    '<label class="f" style="grid-column:1/-1"><span>' + esc(t('enote')) + '</span><input id="e_n" value="' + esc(it.note) + '"></label></div>' +
+    '<div class="row"><label class="chk"><input type="checkbox" id="e_r"' + (it.fromRight ? ' checked' : '') + '>' + esc(t('fromR')) + '</label>' +
+    (!p && !o ? '<label class="chk"><input type="checkbox" id="e_t"' + (it.top ? ' checked' : '') + '>' + esc(t('top')) + '</label><button class="btn" id="e_f">' + esc(t('full')) + '</button>' : '') + '</div>' +
+    '<div class="row" style="margin-top:6px"><button class="btn pri" id="eOk">' + esc(t('done')) + '</button><button class="btn dang" id="eDel">' + esc(t('del')) + '</button></div></div>';
+  const bind = (id, k) => { const el = $(id); if (el) el.oninput = e => { it[k] = e.target.value; store(); renderItems(); drawEl(); draw(); }; };
+  bind('e_w', 'w'); bind('e_h', 'h'); bind('e_x', 'x'); bind('e_y', 'y'); bind('e_d', 'd'); bind('e_c', 'count'); bind('e_s', 'sill'); bind('e_n', 'note');
+  $('e_r').onchange = e => { it.fromRight = e.target.checked; store(); renderItems(); drawEl(); draw(); };
+  if ($('e_t')) $('e_t').onchange = e => { it.top = e.target.checked; store(); renderEdit(); renderItems(); drawEl(); };
+  if ($('e_f')) $('e_f').onclick = () => { it.top = false; it.y = 0; it.h = num(w.h) || num(M().height) || 2700; store(); renderEdit(); renderItems(); drawEl(); };
+  $('eOk').onclick = () => { EDIT = null; renderEdit(); msg(); };
+  $('eDel').onclick = () => { w.items.splice(EDIT.k, 1); EDIT = null; store(); renderItems(); renderEdit(); drawEl(); draw(); };
+  box.scrollIntoView({ block: 'nearest' });
+}
+function furnEdit(box, w, it, T) {
+  const f = (id, key, val, span) => '<label class="f"' + (span ? ' style="grid-column:1/-1"' : '') + '><span>' + esc(t(key)) + '</span><input id="' + id + '" inputmode="decimal" value="' + esc(val == null ? '' : val) + '"></label>';
+  box.innerHTML = '<div class="ed"><h3><span class="sw" style="background:' + T.c + ';opacity:.6;display:inline-block;margin-right:6px"></span>' + esc(tn(it.type)) + '</h3><div class="grid">' +
+    f('f_l', 'fL', it.x) + f('f_r', 'fR', it.xr) + f('f_w', 'fW', it.w, 1) + f('f_y', 'fY', it.y) + f('f_h', 'fH', it.h) + f('f_d', 'fD', it.d) + (it.top ? f('f_g', 'fG', it.gt) : '') +
+    '<label class="f" style="grid-column:1/-1"><span>' + esc(t('enote')) + '</span><input id="f_n" value="' + esc(it.note || '') + '"></label></div>' +
+    '<div class="row"><label class="chk"><input type="checkbox" id="f_t"' + (it.top ? ' checked' : '') + '>' + esc(t('fTop')) + '</label><button class="btn" id="f_a">' + esc(t('fAll')) + '</button></div>' +
+    '<div class="row" style="margin-top:6px"><button class="btn pri" id="eOk">' + esc(t('done')) + '</button><button class="btn dang" id="eDel">' + esc(t('del')) + '</button></div></div>';
+  const upd = () => { store(); renderItems(); drawEl(); draw(); };
+  [['f_l', 'x'], ['f_r', 'xr'], ['f_w', 'w'], ['f_y', 'y'], ['f_h', 'h'], ['f_d', 'd'], ['f_g', 'gt'], ['f_n', 'note']].forEach(q => { const el = $(q[0]); if (el) el.oninput = e => { it[q[1]] = e.target.value; upd(); }; });
+  $('f_t').onchange = e => { it.top = e.target.checked; if (it.top && it.gt === '') it.gt = 0; store(); renderEdit(); upd(); };
+  $('f_a').onclick = () => { it.x = 0; it.xr = 0; it.w = ''; store(); renderEdit(); upd(); };
+  $('eOk').onclick = () => { EDIT = null; renderEdit(); msg(); };
+  $('eDel').onclick = () => { w.items.splice(EDIT.k, 1); EDIT = null; store(); renderItems(); renderEdit(); drawEl(); draw(); };
+  box.scrollIntoView({ block: 'nearest' });
+}
+function drawEl() {
+  const s = $('el'); if (!s) return; const W = s.clientWidth, H = s.clientHeight, m = M(), w = m.walls[S.wall]; if (!W || !H || !w) return;
+  const Lw = wallL(w) || 3000, Hw = num(w.h) || num(m.height) || 2700, pad = 26, sc = Math.min((W - 2 * pad) / Lw, (H - 2 * pad) / Hw);
+  const ox = (W - Lw * sc) / 2, oy = (H + Hw * sc) / 2, X = v => ox + v * sc, Y = v => oy - v * sc;
+  let g = '<rect x="' + X(0) + '" y="' + Y(Hw) + '" width="' + Lw * sc + '" height="' + Hw * sc + '" fill="var(--pn)" stroke="var(--ink)" stroke-width="1.5"/>';
+  w.items.forEach((it, k) => {
+    if (!placed(it)) return; const T = TY[it.type] || {}, gg = geom(it, Lw, Hw);
+    const sel = EDIT && EDIT.k === k;
+    if (T.k === 'f') {
+      g += '<rect x="' + X(gg.x0) + '" y="' + Y(gg.y0 + gg.h) + '" width="' + Math.max(2, gg.w * sc) + '" height="' + Math.max(2, gg.h * sc) + '" fill="' + T.c + '" fill-opacity=".22" stroke="' + T.c + '" stroke-width="' + (sel ? 3 : 1.5) + '" stroke-dasharray="6 4"/>';
+      if (gg.w * sc > 40 && gg.h * sc > 16) g += '<text x="' + X(gg.x0 + gg.w / 2) + '" y="' + Y(gg.y0 + gg.h / 2) + '" text-anchor="middle" dominant-baseline="middle" font-size="11" fill="' + T.c + '" style="paint-order:stroke;stroke:var(--pn);stroke-width:3px">' + esc(tn(it.type).replace(/^Кухня: /, '')) + '</text>';
+      return;
+    }
+    g += '<rect x="' + X(gg.x0) + '" y="' + Y(gg.y0 + gg.h) + '" width="' + Math.max(2, gg.w * sc) + '" height="' + Math.max(2, gg.h * sc) + '" fill="' + (T.k === 'o' ? 'var(--bg)' : T.c) + '" stroke="' + T.c + '" stroke-width="' + (sel ? 3 : 1.5) + '" opacity="' + (T.k === 'o' ? 1 : .85) + '"/>';
+  });
+  g += '<text x="' + (ox + Lw * sc / 2) + '" y="' + (Y(Hw) - 8) + '" text-anchor="middle" font-size="13" fill="var(--mu)">' + (wallL(w) ? Math.round(Lw) : '?') + ' × ' + Math.round(Hw) + '</text>';
+  g += '<text x="' + (X(0) + 4) + '" y="' + (oy + 16) + '" font-size="12" fill="var(--mu)">0</text>';
+  s.innerHTML = g;
+}
+
+// ---------- файл для Базиса ----------
+function exportJSON() {
+  const m = M(), ws = order(m), n = ws.length;
+  const names = n === 4 ? ['Стена лицевая', 'Стена правая', 'Стена противоположная', 'Стена левая'] : ws.map((w, i) => i === 0 ? 'Стена лицевая' : i === 1 ? 'Стена правая' : i === n - 1 ? 'Стена левая' : 'Стена ' + (i + 1));
+  const N = v => num(v);
+  return {
+    name: [m.order, m.product].filter(Boolean).join(' '), address: m.address, date: m.date, height: N(m.height) || 2700, thick: WALL_TH,
+    walls: ws.map((w, i) => ({ name: names[i], length: wallL(w) || null, len3: (w.len3 || []).map(N).filter(v => v != null), height: N(w.h), angle: N(w.angle) ?? 90,
+      lean: Math.abs(N(w.lean) || 0) ? (w.leanOut ? -1 : 1) * Math.abs(N(w.lean)) : 0,
+      items: (w.items || []).filter(it => (TY[it.type] || {}).k !== 'f' || placed(it)).map(it => (TY[it.type] || {}).k === 'f' ? (function () {
+        const Lw = wallL(w) || 0, Hw = N(w.h) || N(m.height) || 2700, g = fgeom(it, Lw, Hw);
+        return { type: it.type, w: Math.round(g.w), h: Math.round(g.h), x: Math.round(g.x0), y: Math.round(g.y0), fromRight: false, d: Math.round(g.d) || null, note: it.note || '',
+          ex: { furn: 1, name: TY[it.type] ? TY[it.type].ru : it.type, zone: TY[it.type] ? (TY[it.type].grp || (G.find(g => g[3].some(x => x[0] === it.type)) || ['Мебель: прочее'])[0].replace(/^Мебель: /, '')) : '', left: Math.round(g.x0), right: Math.round(Lw - g.x0 - g.w), floor: Math.round(g.y0), top: !!it.top, gapTop: it.top ? (N(it.gt) || 0) : Math.round(Hw - g.y0 - g.h) } };
+      })() : ({ type: it.type, w: N(it.w), h: N(it.h), x: N(it.x), y: it.top ? null : N(it.y), fromRight: !!it.fromRight, d: N(it.d), note: it.note || '',
+        ex: { top: !!it.top, count: Math.max(1, Math.round(N(it.count) || 1)), sill: N(it.sill) } })) })),
+    studiobt: { v: 1, app: 'Studio BT Замер', order: m.order, product: m.product, client: m.client, phone: m.phone, measurer: m.measurer, note: m.note, front: 'Стена лицевая' }
+  };
+}
+const fname = m => ('Замер ' + [m.order, m.product, m.date].filter(Boolean).join(' ')).replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.json';
+function msg(text, bad) {
+  const m = M(); const el = $('msg');
+  if (text) { el.textContent = text; el.style.color = bad ? 'var(--ac)' : 'var(--ok)'; return; }
+  el.style.color = ''; el.textContent = (!m.order || !m.product) ? t('needord') : fname(m);
+}
+function ready() { const m = M(); if (!m.order || !m.product) { msg(t('needord'), 1); $(!m.order ? 'o_order' : 'o_product').focus(); return false; } return true; }
+let DL = null;
+// сохранение файла: в Claude — через downloads, на обычном сайте — обычной загрузкой
+async function saveFile(name, data) {
+  if (DL) { await DL.save({ filename: name, data }); return; }
+  const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+$('bSave').onclick = async () => {
+  if (!ready()) return; const data = JSON.stringify(exportJSON(), null, 1);
+  try { await saveFile(fname(M()), data); msg(t('saved')); } catch (e) { msg(t('nosave'), 1); }
+};
+// Telegram: приложение открыто кнопкой «📐 Замер» в боте — замер уходит боту сам (не больше 4096 байт)
+const TG = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined ? window.Telegram.WebApp : null;
+const IN_TG = !!(TG && TG.platform && TG.platform !== 'unknown');
+const LIM = 4096, B = s => new TextEncoder().encode(s).length;
+async function pack(data) {
+  if (B(data) <= LIM) return data;
+  if (!window.CompressionStream) return null;
+  const buf = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+  const z = 'Z1:' + btoa(bin); return B(z) <= LIM ? z : null;
+}
+$('bSend').onclick = async () => {
+  if (!ready()) return;
+  const z = await pack(JSON.stringify(exportJSON()));
+  if (!z) { msg(t('big'), 1); return; }
+  try { TG.sendData(z); } catch (e) { msg(t('tgonly'), 1); }
+};
+if (IN_TG) {
+  try { TG.ready(); TG.expand(); } catch (e) {}
+  $('bSend').style.display = ''; $('bSave').classList.remove('pri');
+}
+$('bCopy').onclick = async () => {
+  if (!ready()) return; const data = JSON.stringify(exportJSON());
+  try { await navigator.clipboard.writeText(data); msg(t('copied')); }
+  catch (e) { openDlg('<h3>' + esc(t('copy')) + '</h3><pre class="js">' + esc(data) + '</pre><div class="row"><button class="btn" id="dX">' + esc(t('close')) + '</button></div>'); $('dX').onclick = closeDlg; }
+};
+
+// ---------- список замеров ----------
+function openDlg(h) { $('dlgBox').innerHTML = h; $('dlg').classList.add('on'); }
+function closeDlg() { $('dlg').classList.remove('on'); }
+$('dlg').onclick = e => { if (e.target === $('dlg')) closeDlg(); };
+function renderList() {
+  openDlg('<h3 style="margin-top:0">' + esc(t('list')) + '</h3><ul class="list">' + S.list.map(m => '<li class="' + (m.id === S.cur ? 'on' : '') + '"><span class="t">' + esc((m.order ? '№ ' + m.order + ' · ' : '') + (m.product || '—')) +
+    '<br><small style="color:var(--mu)">' + esc([m.client, m.date].filter(Boolean).join(' · ')) + (m.sample ? ' · ' + esc(t('example')) : '') + '</small></span>' +
+    '<button class="btn" data-o="' + m.id + '">' + esc(t('open')) + '</button><button class="btn" data-c="' + m.id + '">' + esc(t('dup')) + '</button><button class="btn dang" data-d="' + m.id + '">✕</button></li>').join('') +
+    '</ul><div class="row" style="margin-top:10px"><button class="btn" id="dX">' + esc(t('close')) + '</button></div>');
+  $('dX').onclick = closeDlg;
+  $('dlgBox').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { S.cur = b.dataset.o; S.wall = 0; EDIT = null; store(); closeDlg(); all(); });
+  $('dlgBox').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = JSON.parse(JSON.stringify(S.list.find(m => m.id === b.dataset.c))); c.id = uid(); delete c.sample; c.date = today(); S.list.unshift(c); S.cur = c.id; store(); closeDlg(); all(); });
+  $('dlgBox').querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = t('sure'); return; }
+    S.list = S.list.filter(m => m.id !== b.dataset.d); if (!S.list.length) S.list.push(blank()); if (!S.list.find(m => m.id === S.cur)) S.cur = S.list[0].id; store(); renderList(); all();
+  });
+}
+$('bList').onclick = renderList;
+$('bNew').onclick = () => { const m = blank(); S.list.unshift(m); S.cur = m.id; S.wall = 0; EDIT = null; store(); all(); $('o_order').focus(); };
+
+// ---------- язык ----------
+function langBtns() { LANGS.forEach(c => $('l' + c).classList.toggle('on', (S.lang || 'ru') === c)); document.documentElement.lang = S.lang || 'ru'; }
+function lang(l) { S.lang = l; store(); langBtns(); all(); }
+LANGS.forEach(c => $('l' + c).onclick = () => lang(c));
+function all() {
+  $('ttl').textContent = t('ttl'); $('hOrd').textContent = t('ord'); $('bList').textContent = t('list'); $('bNew').textContent = t('nw');
+  $('hPlan').textContent = t('plan'); $('hWalls').textContent = t('walls'); $('hWallsH').textContent = t('wallsH'); $('hNote').textContent = t('notes');
+  $('bSave').textContent = t('save'); $('bSend').textContent = t('send'); $('bCopy').textContent = t('copy'); $('hStore').textContent = t('store');
+  renderOrd(); renderWalls(); draw(); msg();
+}
+langBtns();
+all();
+loadCat();
+(async () => { try { DL = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { DL = null; } })();
+}
+</script>
+</body>
+</html>
