@@ -96,6 +96,17 @@ details.sec{border-top:1px solid var(--ln);margin-top:12px;padding-top:8px}detai
 @media(max-width:560px){.hwr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.hwr .hwn{grid-column:1/3}.g2{grid-template-columns:minmax(0,1fr)}}
 .sgc{display:block;width:100%;height:170px;background:var(--bg);border:1px dashed var(--ln);border-radius:10px;margin:10px 0;touch-action:none}
 .ok{color:var(--ok)}
+[hidden]{display:none!important}
+.seg{display:flex}.seg button{flex:1;font:inherit;font-size:15px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:9px;min-height:44px;cursor:pointer}
+.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0;border-left:0}.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.jh{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}.jh b{font-size:22px;letter-spacing:.01em}.jh .dt{font-size:16px;font-weight:500}
+.kv{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--ln)}.kv span{color:var(--mu);font-size:14px;flex:0 0 92px}.kv b{flex:1 1 140px;font-weight:500}
+.wish{margin-top:8px;padding:10px;border-radius:8px;background:var(--bg);font-size:15px}
+.tag{font-size:13px;padding:2px 8px;border-radius:10px;border:1px solid currentColor}.tag.bad{color:var(--ac)}.tag.ok{color:var(--ok)}
+.mu{color:var(--mu);font-weight:400}.ck .chk{align-items:flex-start;min-height:38px;padding:4px 0}.ck .chk input{margin-top:2px;flex:none}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.tabs .add{border-style:dashed}.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
+.items li small.mu{display:inline}.empty{margin-top:8px}.empty h2{margin-top:4px}
 </style>
 </head>
 <body>
@@ -104,37 +115,45 @@ details.sec{border-top:1px solid var(--ln);margin-top:12px;padding-top:8px}detai
   <h1 id="ttl">Замер</h1>
   <div class="tg" role="group" aria-label="Язык"><button id="lru" class="on">RU</button><button id="luz">UZ</button><button id="laz">AZ</button><button id="len">EN</button></div>
 </header>
-<nav class="mode"><button id="mZ" class="on">📐 Замер</button><button id="mT">📝 ТЗ</button></nav>
+<nav class="mode" id="nav" hidden><button id="mZ" class="on">📐 Замер</button><button id="mT">📝 ТЗ</button></nav>
+<main id="noAcc" hidden></main>
+<div id="app" hidden>
 <main id="mainT" hidden></main>
 <main id="mainZ">
-  <div class="row" style="justify-content:space-between">
-    <h2 id="hOrd" style="margin:6px 0 10px">Заказ</h2>
-    <div class="row"><button class="btn" id="bList">Замеры</button><button class="btn" id="bNew">+ Новый</button></div>
-  </div>
-  <div class="pan grid" id="fOrd"></div>
-  <div class="cols">
-    <div class="sticky">
-      <h2 id="hPlan">План помещения</h2>
-      <div class="fig" id="fig"><svg id="plan" role="img" aria-label="План"></svg></div>
-      <div class="st" id="stPlan"></div>
-      <div class="pan grid" style="margin-top:12px" id="fRoom"></div>
+  <section id="zNone" class="pan empty" hidden></section>
+  <div id="zJob" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="hJob" style="margin:6px 0 10px">Задание на замер</h2><button class="btn" id="bJobs">Мои замеры</button></div>
+    <div class="pan job" id="jobCard"></div>
+    <h2 id="hRooms">Помещения</h2>
+    <div class="tabs" id="rtabs"></div>
+    <div class="pan" id="roomTop" style="margin-top:10px"></div>
+    <div id="roomBody">
+      <div class="cols">
+        <div class="sticky">
+          <h2 id="hPlan">План помещения</h2>
+          <div class="fig" id="fig"><svg id="plan" role="img" aria-label="План"></svg></div>
+          <div class="st" id="stPlan"></div>
+          <div class="pan grid" style="margin-top:12px" id="fRoom"></div>
+        </div>
+        <div>
+          <h2 id="hWalls">Стены</h2>
+          <div class="hint" id="hWallsH"></div>
+          <div class="tabs" id="tabs" style="margin-top:8px"></div>
+          <div class="pan" id="wall" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <h2 id="hNote">Примечания</h2>
+      <textarea id="note"></textarea>
     </div>
-    <div>
-      <h2 id="hWalls">Стены</h2>
-      <div class="hint" id="hWallsH"></div>
-      <div class="tabs" id="tabs" style="margin-top:8px"></div>
-      <div class="pan" id="wall" style="margin-top:10px"></div>
-    </div>
+    <p class="hint" id="hStore"></p>
   </div>
-  <h2 id="hNote">Примечания</h2>
-  <textarea id="note"></textarea>
-  <p class="hint" id="hStore"></p>
 </main>
-<div class="bar">
+</div>
+<div class="bar" id="bar" hidden>
   <div class="msg" id="msg"></div>
   <button class="btn" id="bCopy">Копировать</button>
-  <button class="btn pri" id="bSave">Сохранить файл</button>
-  <button class="btn pri" id="bSend" style="display:none">Отправить в бот</button>
+  <button class="btn" id="bSave">Сохранить файл</button>
+  <button class="btn pri" id="bSend">Отправить в бот</button>
 </div>
 <div class="dlg" id="dlg"><div class="box" id="dlgBox"></div></div>
 <script>
@@ -198,35 +217,246 @@ const FDEF = { k_base:[1800,860,600,0], k_wall:[1800,720,320,1400], k_mezz:[1800
   r_tv:[1800,500,400,0], r_shelf:[800,2000,350,0], r_bed:[1600,450,2000,0], r_night:[450,500,400,0], r_desk:[1200,750,600,0], r_kids:[2000,2000,500,0],
   b_vanity:[800,850,450,0], b_tall:[400,1800,300,0], b_mirror:[800,800,30,1100], b_inst:[500,1120,200,0] };
 const WALL_TH = 120;   // толщина стен — всегда 120 мм (не регулируется)
-const KEY = 'studiobt.zamer.v1';
+const KEY = 'studiobt.zamer.v2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(/\s/g, '').replace(',', '.')); return isFinite(n) ? n : null; };
 const uid = () => Math.random().toString(36).slice(2, 9);
 const today = () => { const d = new Date(), z = n => (n < 10 ? '0' : '') + n; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
+const fdate = d => d ? String(d).slice(0, 10).split('-').reverse().join('.') : '';
+
+// ---------- справочник: тип объекта → помещения → мебель → что замерить (из программы через tz.json; это — запасной)
+const SITES0 = {"obj":[["Квартира",["Кухня","Кухня-гостиная","Гостиная","Спальня","Детская","Прихожая","Коридор","Гардеробная","Ванная","Санузел","Кабинет","Балкон / лоджия","Кладовая"]],["Частный дом / коттедж",["Кухня","Кухня-гостиная","Гостиная","Столовая","Спальня","Гостевая спальня","Детская","Прихожая","Холл","Коридор","Лестница / подлестничное","Гардеробная","Ванная","Санузел","Постирочная","Котельная","Кабинет","Мансарда","Терраса","Кладовая"]],["Офис",["Ресепшн","Кабинет руководителя","Рабочий зал (open space)","Переговорная","Кухня для персонала","Архив","Гардероб / раздевалка","Санузел"]],["Магазин / шоурум",["Торговый зал","Прикассовая зона","Витрина","Примерочная","Склад","Подсобка"]],["Кафе / ресторан",["Зал","Барная зона","Раздача","Кухня (профессиональная)","VIP-зал","Гардероб","Санузел","Подсобка"]],["Салон красоты / клиника",["Ресепшн","Зона ожидания","Кабинет","Процедурная","Маникюрная зона","Комната персонала","Санузел"]],["Гостиница",["Номер","Холл / ресепшн","Коридор","Ресторан","Служебное помещение"]],["Другое",[]]],"furn":[["Кухня",["Кухня прямая","Кухня угловая левая","Кухня угловая правая","Кухня П-образная","Кухонный остров","Пенал","Барная стойка","Стеновая панель","Стол обеденный"]],["Кухня для персонала",["Кухня прямая","Кухня угловая левая","Кухня угловая правая","Пенал","Стол обеденный"]],["Гостиная",["ТВ-зона","ТВ-тумба","Стеллаж","Шкаф распашной","Комод","Полка навесная","Стеновая панель","Стол обеденный"]],["Столовая",["Стол обеденный","Буфет","Стеллаж","Стеновая панель"]],["Спальня",["Шкаф-купе","Шкаф распашной","Кровать двуспальная","Тумба прикроватная","Комод","Туалетный столик","Стеновая панель"]],["Гостевая спальня",["Шкаф распашной","Шкаф-купе","Кровать двуспальная","Тумба прикроватная","Комод"]],["Детская",["Детская мебель","Шкаф распашной","Шкаф-купе","Кровать односпальная","Стол письменный","Стеллаж","Полка навесная"]],["Прихожая",["Прихожая","Шкаф-купе","Шкаф распашной","Обувница","Зеркало","Банкетка"]],["Холл",["Прихожая","Шкаф-купе","Шкаф распашной","Обувница","Зеркало","Банкетка"]],["Коридор",["Шкаф-купе","Шкаф распашной","Антресоль","Стеллаж","Зеркало"]],["Гардеробная",["Гардеробная","Шкаф распашной","Шкаф-купе","Островной комод"]],["Ванная",["Тумба под раковину","Пенал для ванной","Зеркало","Шкаф навесной","Шкаф над инсталляцией"]],["Санузел",["Тумба под раковину","Пенал для ванной","Зеркало","Шкаф над инсталляцией"]],["Постирочная",["Шкаф под стиральную и сушильную машины","Пенал","Стеллаж","Тумба под раковину"]],["Кабинет",["Стол рабочий","Шкаф для документов","Стеллаж","Тумба","Шкаф распашной"]],["Балкон",["Шкаф распашной","Стеллаж","Тумба"]],["Кладовая",["Стеллаж","Шкаф распашной"]],["Лестница",["Шкаф под лестницей","Стеллаж"]],["Мансарда",["Шкаф распашной","Стеллаж","Кровать двуспальная","Стол рабочий"]],["Котельная",["Шкаф распашной","Стеллаж"]],["Терраса",["Шкаф распашной","Стеллаж","Барная стойка"]],["Ресепшн",["Ресепшн","Стеновая панель","Шкаф для документов","Стеллаж"]],["Холл / ресепшн",["Ресепшн","Стеновая панель","Шкаф для документов","Стеллаж"]],["Кабинет руководителя",["Стол руководителя","Стол переговорный","Шкаф для документов","Шкаф для одежды","Стеллаж","Тумба"]],["Рабочий зал",["Рабочее место","Тумба","Шкаф для документов","Стеллаж","Перегородка"]],["Переговорная",["Стол переговорный","ТВ-зона","Шкаф для документов","Стеновая панель"]],["Архив",["Стеллаж","Шкаф для документов"]],["Гардероб",["Гардеробная стойка","Шкафчики для персонала","Шкаф распашной"]],["Комната персонала",["Шкафчики для персонала","Кухня прямая","Стол обеденный"]],["Торговый зал",["Витрина","Стеллаж торговый","Прилавок","Островная витрина","Стеновая панель"]],["Прикассовая зона",["Кассовая стойка","Прилавок","Стеллаж торговый"]],["Витрина",["Витрина","Подиум"]],["Примерочная",["Примерочная кабина","Зеркало","Банкетка"]],["Склад",["Стеллаж"]],["Подсобка",["Стеллаж","Шкаф распашной"]],["Зал",["Барная стойка","Стеновая панель","Перегородка","Стеллаж","Хостес-стойка"]],["Барная зона",["Барная стойка","Шкаф для посуды","Стеллаж"]],["Раздача",["Стойка раздачи","Стеллаж"]],["VIP-зал",["Стеновая панель","Стеллаж","ТВ-зона"]],["Зона ожидания",["Стеллаж","Стеновая панель","Банкетка"]],["Процедурная",["Шкаф медицинский","Тумба","Стеллаж"]],["Маникюрная зона",["Маникюрный стол","Стеллаж","Тумба"]],["Номер",["Шкаф распашной","Кровать двуспальная","Тумба прикроватная","ТВ-тумба","Мини-бар","Багажница","Стол письменный"]],["Служебное",["Стеллаж","Шкаф распашной"]],["*",["Шкаф распашной","Шкаф-купе","Стеллаж","Тумба","Стол","Стеновая панель"]]],"checks":[[["кухн","остров","барная"],["Каждую стену — в 3 местах (верх, середина, низ) и высоту потолка","Окно: высота подоконника от пола, вылет, откосы; батарея под окном","Вода и канализация: от угла и от пола, диаметр трубы","Газ: труба, счётчик, кран — можно ли переносить","Вентиляция: где канал, размер, куда выводить вытяжку","Розетки и выводы под технику: где есть, где нужны","Модели встраиваемой техники, если уже куплена (холодильник, духовка, ПММ, варочная, вытяжка, мойка)","Фартук: плитка уже есть или будет панель","Пол: перепад по длине кухни; потолок: натяжной / короб","Стена под навесные шкафы: бетон, кирпич, газоблок или гипсокартон"]],[["шкаф","гардероб","прихож","пенал","антресол","обувниц","стеллаж"],["Ниша: ширина в 3 местах (верх, середина, низ)","Высота в 3 местах (слева, центр, справа), глубина","Перекос пола и потолка; натяжной потолок / карниз","Плинтус: высота и толщина; можно ли снять","Розетки, выключатели, батареи, двери рядом — не мешают ли","Как занести детали: ширина дверей, лестница, лифт"]],[["ванн","раковин","инсталляц","санузел"],["Выводы воды и канализации: от угла и от пола","Раковина: тип (накладная / встраиваемая), смеситель — из стены или на раковине","Инсталляция: размер короба, где кнопка","Зеркало и свет: выводы под подсветку, розетка"]],[["тв","медиа"],["Диагональ телевизора, где выводы ТВ / интернет / розетки","Высота центра экрана от пола"]],[["кроват"],["Размер матраса, подъёмный механизм нужен?","Розетки и выключатели у изголовья"]],[["стол","рабочее место"],["Сколько человек / рабочих мест, техника на столе","Розетки и кабели: где выводы"]],[["ресепшн","витрин","прилав","кассов","стойк","торгов","хостес"],["Электрика: подсветка, касса, терминал, слаботочка — где выводы","Проходы и пожарные выходы — не перекрыть","Когда можно делать монтаж (часы работы, ТЦ, пропуска)","Вывеска / логотип на мебели — размеры и материал"]],[["стеновая панель"],["Стена ровная? отклонение по уровню","Розетки и выключатели в зоне панели"]]],"site":["Фото каждой стены и коммуникаций — пришлите боту после замера","Состояние ремонта: черновая / чистовая отделка / жилое помещение","Из чего стены: бетон, кирпич, газоблок, гипсокартон","Занос: этаж, лифт (размер кабины), ширина дверей и лестницы"],"repair":["Черновая отделка","Чистовая отделка","Жилое, с мебелью","Идёт ремонт","Строится"]};
+const SITES = () => (TL && TL.sites) || SITES0;
+const objTypes = () => SITES().obj.map(x => x[0]);
+const roomsFor = obj => { const s = SITES(), o = s.obj.find(x => x[0] === obj); const all = [...new Set(s.obj.flatMap(x => x[1]))]; return o && o[1].length ? o[1] : all; };
+const furnFor = room => { const r = String(room || '').toLowerCase(); let best = null; SITES().furn.forEach(([k, v]) => { if (k !== '*' && r.startsWith(k.toLowerCase()) && (!best || k.length > best[0].length)) best = [k, v]; }); return (best || SITES().furn.find(x => x[0] === '*') || ['', []])[1]; };
+const checksFor = items => { const out = []; const names = items.map(i => String(i.name || '').toLowerCase()); SITES().checks.forEach(([w, c]) => { if (names.some(n => w.some(x => n.includes(x)))) c.forEach(x => { if (!out.includes(x)) out.push(x); }); }); return out; };
+const SITE_F = [['obj', 'sObj'], ['floor', 'sFloor'], ['entr', 'sEntr'], ['code', 'sCode'], ['lift', 'sLift'], ['repair', 'sRepair'], ['walls', 'sWalls'], ['park', 'sPark'], ['land', 'sLand'], ['note', 'sNote']];
+const siteLine = s => { s = s || {}; const a = [s.floor ? s.floor + ' ' + tx('flr') : '', s.entr ? tx('ent') + ' ' + s.entr : '', s.code ? tx('cod') + ' ' + s.code : ''].filter(Boolean).join(', ');
+  return [s.obj, a, s.lift ? tx('sLift').toLowerCase() + ': ' + s.lift : '', s.repair, s.walls ? tx('sWalls').toLowerCase() + ': ' + s.walls : '', s.park ? tx('sPark').toLowerCase() + ': ' + s.park : '', s.land, s.note].filter(Boolean).join(' · '); };
+
+// ---------- строки интерфейса (ru, uz, az, en)
+const LX = {
+  jobs: ['Мои замеры', 'Mening o‘lchovlarim', 'Ölçülərim', 'My jobs'], job: ['Задание на замер', 'O‘lchov topshirig‘i', 'Ölçü tapşırığı', 'Measuring job'],
+  nojob: ['Заданий на замер нет', 'O‘lchov topshiriqlari yo‘q', 'Ölçü tapşırığı yoxdur', 'No measuring jobs'],
+  nojobH: ['Когда менеджер или салон назначит вам замер, задание придёт в Telegram и появится здесь — с адресом, телефоном клиента и списком помещений.',
+    'Menejer yoki salon sizga o‘lchov tayinlaganda, topshiriq Telegramga keladi va shu yerda paydo bo‘ladi — manzil, mijoz telefoni va xonalar ro‘yxati bilan.',
+    'Menecer və ya salon sizə ölçü təyin edəndə tapşırıq Telegrama gələcək və burada görünəcək — ünvan, müştərinin telefonu və otaqların siyahısı ilə.',
+    'When a manager or the office assigns you a job, it arrives in Telegram and appears here — with the address, client phone and list of rooms.'],
+  noacc: ['Нет доступа', 'Ruxsat yo‘q', 'Giriş yoxdur', 'No access'],
+  noaccH: ['Откройте приложение кнопкой в боте Studio BT. Что вам доступно — замер или ТЗ — решает ваша роль в программе (Сотрудники → роль и Telegram ID).',
+    'Ilovani Studio BT botidagi tugma orqali oching. Nima ochiq — o‘lchov yoki TT — dasturdagi rolingizga bog‘liq.',
+    'Tətbiqi Studio BT botundakı düymə ilə açın. Nəyin açıq olduğunu proqramdakı rolunuz həll edir.',
+    'Open the app with the button in the Studio BT bot. What you can use — measuring or brief — depends on your role in the office program.'],
+  call: ['📞 Позвонить', '📞 Qo‘ng‘iroq', '📞 Zəng', '📞 Call'], map: ['🗺 Карта', '🗺 Xarita', '🗺 Xəritə', '🗺 Map'],
+  cli: ['Клиент', 'Mijoz', 'Müştəri', 'Client'], adr: ['Адрес', 'Manzil', 'Ünvan', 'Address'],
+  mgr: ['Менеджер', 'Menejer', 'Menecer', 'Manager'], wish: ['Пожелания', 'Istaklar', 'İstəklər', 'Wishes'],
+  obj: ['Объект', 'Obyekt', 'Obyekt', 'Site'], sObj: ['Тип объекта', 'Obyekt turi', 'Obyektin növü', 'Site type'], sFloor: ['Этаж', 'Qavat', 'Mərtəbə', 'Floor'],
+  sEntr: ['Подъезд', 'Podyezd', 'Giriş', 'Entrance'], sCode: ['Домофон / код', 'Domofon / kod', 'Domofon / kod', 'Intercom / code'], sLift: ['Лифт', 'Lift', 'Lift', 'Lift'],
+  sRepair: ['Ремонт', 'Ta’mir', 'Təmir', 'Finish'], sWalls: ['Стены', 'Devorlar', 'Divarlar', 'Walls'], sPark: ['Парковка', 'Avtoturargoh', 'Parkinq', 'Parking'],
+  sLand: ['Ориентир', 'Mo‘ljal', 'Oriyentir', 'Landmark'], sNote: ['Ещё по объекту', 'Obyekt haqida', 'Obyekt haqqında', 'More about the site'],
+  flr: ['этаж', 'qavat', 'mərtəbə', 'floor'], ent: ['подъезд', 'podyezd', 'giriş', 'entrance'], cod: ['код', 'kod', 'kod', 'code'],
+  wallsPh: ['бетон, кирпич, газоблок, гипсокартон', 'beton, g‘isht, gazoblok, gipsokarton', 'beton, kərpic, qazoblok, gipskarton', 'concrete, brick, block, drywall'],
+  chkSite: ['На объекте проверить', 'Obyektda tekshiring', 'Obyektdə yoxlayın', 'Check on site'],
+  rooms: ['Помещения', 'Xonalar', 'Otaqlar', 'Rooms'], addRoom: ['+ Помещение', '+ Xona', '+ Otaq', '+ Room'],
+  pickRoom: ['Какое помещение добавить?', 'Qaysi xonani qo‘shamiz?', 'Hansı otağı əlavə edək?', 'Which room to add?'],
+  roomName: ['Название помещения', 'Xona nomi', 'Otağın adı', 'Room name'], roomType: ['Тип помещения', 'Xona turi', 'Otağın növü', 'Room type'],
+  roomOther: ['Другое — впишите название', 'Boshqa — nomini yozing', 'Digər — adını yazın', 'Other — type a name'],
+  added: ['добавлено на замере', 'o‘lchovda qo‘shilgan', 'ölçüdə əlavə edilib', 'added on site'],
+  furn: ['Мебель в помещении', 'Xonadagi mebel', 'Otaqdakı mebel', 'Furniture in the room'], addItem: ['+ Изделие', '+ Buyum', '+ Məmulat', '+ Item'],
+  itemPh: ['выберите или впишите изделие', 'buyumni tanlang yoki yozing', 'məmulatı seçin və ya yazın', 'pick or type an item'],
+  noItems: ['Изделий нет — добавьте, что заказывает клиент', 'Buyum yo‘q — mijoz buyurtma qilayotganini qo‘shing', 'Məmulat yoxdur — müştərinin sifarişini əlavə edin', 'No items — add what the client orders'],
+  toMeasure: ['Что замерить', 'Nimani o‘lchash', 'Nəyi ölçmək', 'What to measure'], delRoom: ['Убрать помещение', 'Xonani olib tashlash', 'Otağı sil', 'Remove room'],
+  sendZ: ['Отправить замер в бот', 'O‘lchovni botga yuborish', 'Ölçünü bota göndər', 'Send to bot'],
+  noWalls: ['Не замерены стены: ', 'Devorlar o‘lchanmagan: ', 'Divarlar ölçülməyib: ', 'Walls not measured: '],
+  again: [' — нажмите «Отправить» ещё раз, чтобы отправить как есть', ' — shundayligicha yuborish uchun yana bosing', ' — olduğu kimi göndərmək üçün yenə basın', ' — tap Send again to send as is'],
+  part: ['Замер большой — уходит по помещениям. Сейчас: «{r}» ({a} из {n}). Потом откройте «📐 Замер» снова и нажмите «Отправить» — уйдёт следующее.',
+    'O‘lchov katta — xonalar bo‘yicha yuboriladi. Hozir: «{r}» ({a}/{n}). Keyin ilovani qayta ochib, «Yuborish»ni bosing.',
+    'Ölçü böyükdür — otaqlar üzrə göndərilir. İndi: «{r}» ({a}/{n}). Sonra tətbiqi yenidən açıb «Göndər» basın.',
+    'Large — sent room by room. Now: «{r}» ({a} of {n}). Then reopen the app and tap Send for the next.'],
+  partLast: ['Отправлено последнее помещение ({n} из {n}) — замер у конструктора.', 'Oxirgi xona yuborildi ({n}/{n}).', 'Son otaq göndərildi ({n}/{n}).', 'Last room sent ({n} of {n}).'],
+  gone: ['снят или уже выполнен', 'olib tashlangan yoki bajarilgan', 'götürülüb və ya icra olunub', 'withdrawn or done'],
+  sentL: ['отправлен', 'yuborilgan', 'göndərilib', 'sent'], newL: ['новый', 'yangi', 'yeni', 'new'], workL: ['в работе', 'jarayonda', 'işdə', 'in progress'],
+  from: ['Данные из программы от', 'Dasturdan ma’lumot', 'Proqramdan məlumat', 'Office data as of'],
+  mdate: ['Дата замера', 'O‘lchov sanasi', 'Ölçü tarixi', 'Measuring date'], mtime: ['Время', 'Vaqt', 'Vaxt', 'Time'],
+  newOrd: ['Новый заказ', 'Yangi buyurtma', 'Yeni sifariş', 'New order'], existOrd: ['Заказ уже есть в базе', 'Buyurtma bazada bor', 'Sifariş bazada var', 'Existing order'],
+  lastIn: ['последний в базе', 'bazadagi oxirgisi', 'bazada sonuncu', 'last in the base'],
+  numH: ['Номер взят по базе на компьютере. Если его успеют занять, программа даст следующий свободный, и бот сообщит.',
+    'Raqam kompyuterdagi bazadan olingan. Agar band bo‘lsa, dastur keyingisini beradi va bot xabar qiladi.',
+    'Nömrə kompüterdəki bazadan götürülüb. Tutulsa, proqram növbətini verəcək və bot xəbər verəcək.',
+    'Number comes from the office base. If it gets taken meanwhile, the program gives the next one and the bot tells you.'],
+  pickOrd: ['Выберите заказ из списка', 'Ro‘yxatdan buyurtmani tanlang', 'Siyahıdan sifarişi seçin', 'Pick the order from the list'],
+  msr: ['Замер', 'O‘lchov', 'Ölçü', 'Measuring'], msrWho: ['Замерщик', 'O‘lchovchi', 'Ölçən', 'Measurer'],
+  msrNone: ['— назначат в салоне —', '— salonda tayinlanadi —', '— salonda təyin olunacaq —', '— the office will assign —'],
+  msrH: ['Выберите замерщика — задание сразу уйдёт ему в Telegram. Не знаете кого — оставьте, назначат в салоне.',
+    'O‘lchovchini tanlang — topshiriq unga darhol Telegramga ketadi. Bilmasangiz — salonda tayinlashadi.',
+    'Ölçəni seçin — tapşırıq dərhal ona Telegramda gedəcək. Bilmirsinizsə — salonda təyin edəcəklər.',
+    'Pick a measurer — the job goes to them in Telegram at once. Not sure — leave it, the office will assign.'],
+  tzNoRoom: ['Добавьте помещение и в нём изделие', 'Xona va unda buyum qo‘shing', 'Otaq və orada məmulat əlavə edin', 'Add a room and an item in it'],
+  tzNoNum: ['Укажите номер заказа', 'Buyurtma raqamini kiriting', 'Sifariş nömrəsini daxil edin', 'Enter the order number'],
+  tzNoCli: ['Укажите клиента и телефон', 'Mijoz va telefonni kiriting', 'Müştəri və telefonu daxil edin', 'Enter the client and phone']
+};
+const tx = k => (LX[k] || [k])[LI()] || (LX[k] || [k])[0];
+
+// ---------- состояние: задания на замер (замерщик) — в этом телефоне
 let S = null;
-function sample() {
-  const it = (type, a) => Object.assign({ id: uid(), type, w: '', h: '', x: '', y: '', fromRight: false, top: false, d: '', count: 1, sill: '', note: '' }, a);
-  return { id: uid(), sample: true, order: '1024', product: 'Кухня', client: 'Каримова Дилноза', phone: '+998 90 123 45 67', address: 'Ташкент, Юнусабад 11, кв. 40', measurer: '', date: today(), height: 2700, thick: 150, pl: true, plh: 80, plt: 16, front: 0, note: '',
-    walls: [
-      { len: '3200', len3: ['3204', '3200', '3202'], h: '', angle: 90, items: [it('window', { w: 1200, h: 1400, x: 1000, y: 850, sill: 250 }), it('socket', { w: 80, h: 80, x: 500, y: 1100, count: 2 }), it('cold', { w: 40, h: 40, x: 600, y: 550 }), it('drain', { w: 50, h: 50, x: 700, y: 450 })] },
-      { len: '2600', len3: ['', '', ''], h: '', angle: 90, items: [it('vent', { w: 150, h: 150, x: 300, y: 2300 }), it('gaspipe', { w: 40, h: 1800, x: 120, y: 900, d: 40 })] },
-      { len: '3200', len3: ['', '', ''], h: '', angle: 90, items: [it('door', { w: 800, h: 2050, x: 400, y: 0, fromRight: true })] },
-      { len: '2600', len3: ['', '', ''], h: '', angle: 90, items: [it('column', { w: 400, h: 2700, x: 0, y: 0, d: 300 })] }
-    ] };
+function load() {
+  let v = null; try { v = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+  if (!v) { let old = null; try { old = JSON.parse(localStorage.getItem('studiobt.zamer.v1') || 'null'); } catch (e) { } v = { lang: old && old.lang || 'ru', measurer: old && old.measurer || '' }; }
+  v.jobs = v.jobs || []; v.me = v.me || null; v.ctx = v.ctx || {}; v.room = v.room || 0; v.wall = v.wall || 0;
+  return v;
 }
-function blank() {
-  const w = () => ({ len: '', len3: ['', '', ''], h: '', angle: 90, items: [] });
-  return { id: uid(), order: '', product: '', client: '', phone: '', address: '', measurer: S && S.measurer || '', date: today(), height: 2700, thick: 150, pl: true, plh: 80, plt: 16, front: 0, note: '', walls: [w(), w(), w(), w()] };
-}
-function load() { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && v.list && v.list.length) return v; } catch (e) { } const m = sample(); return { lang: 'ru', list: [m], cur: m.id, wall: 0, measurer: '' }; }
 function store() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 S = load();
-const M = () => S.list.find(m => m.id === S.cur) || S.list[0];
+const blankPlan = () => ({ height: 2700, thick: WALL_TH, pl: true, plh: 80, plt: 16, front: 0, note: '', walls: [0, 1, 2, 3].map(() => ({ len: '', len3: ['', '', ''], h: '', angle: 90, items: [] })) });
+const J = () => { let j = S.jobs.find(x => x.id === S.cur); if (!j && S.jobs.length) { j = S.jobs[0]; S.cur = j.id; } return j || null; };
+const R = () => { const j = J(); if (!j || !j.rooms.length) return null; if (S.room >= j.rooms.length) S.room = 0; return j.rooms[S.room]; };
+const M = () => { const r = R(); if (!r) return blankPlan(); if (!r.plan) r.plan = blankPlan(); return r.plan; };
 const t = k => { const i = LI(); if (i < 2) return (L[k] || [k, k])[i]; return (L2[k] || [])[i - 2] || (L[k] || [k])[0]; };
 const tName = (key, ru, uz) => { const i = LI(); return i === 0 ? ru : i === 1 ? uz : ((T2[key] || [])[i - 2] || ru); };
 const gName = (gi) => { const i = LI(), g = G[gi]; return i < 2 ? g[i] : ((G2[gi] || [])[i - 2] || g[0]); };
 const tn = ty => TY[ty] ? tName(ty, TY[ty].ru, TY[ty].uz) : ty;
+
+// ---------- данные от бота: роль, задания, номер заказа (после «#tg=» в адресе)
+async function readHash() {
+  const m = /[#&]tg=([JZ])([\w-]+)/.exec(location.hash || ''); if (!m) return null;
+  try {
+    const b = atob(m[2].replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((m[2].length + 3) % 4));
+    let u8 = Uint8Array.from(b, c => c.charCodeAt(0));
+    if (m[1] === 'Z') u8 = new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    return JSON.parse(new TextDecoder().decode(u8));
+  } catch (e) { return null; }
+}
+function jobFromBot(b) {
+  return { id: uid(), order: b.o, client: b.c || '', phone: b.p || '', address: b.a || '', date: b.d || '', time: b.t || '', site: Object.assign({}, b.s || {}),
+    mgr: b.m || '', mphone: b.mp || '', wish: b.n || '', got: Date.now(), sent: false, gone: false, chk: {},
+    rooms: (b.r || []).map(([name, items]) => ({ id: uid(), name, type: name, items: (items || []).map(i => ({ name: i[0], qty: i[1] || 1, wish: i[2] || '' })), chk: {}, plan: null, sent: false })) };
+}
+function mergeBot(d) {
+  S.me = { r: d.r || '', n: d.n || '', uid: d.uid || 0, at: d.at || 0 };
+  S.ctx = { nx: d.nx || '', last: d.last || '', ms: d.ms || [], ord: d.ord || [] };
+  if (d.r && d.r.includes('z')) {
+    const list = d.jobs || [], seen = new Set();
+    list.forEach(b => {
+      seen.add(b.o);
+      const j = S.jobs.find(x => x.order === b.o);
+      if (!j) { S.jobs.unshift(jobFromBot(b)); return; }
+      Object.assign(j, { client: b.c || j.client, phone: b.p || j.phone, address: b.a || j.address, date: b.d || '', time: b.t || '', mgr: b.m || j.mgr, mphone: b.mp || j.mphone, wish: b.n || '', gone: false });
+      j.site = Object.assign({}, b.s || {}, j.site || {});
+      (b.r || []).forEach(([name, items]) => {
+        let r = j.rooms.find(x => x.name.toLowerCase() === String(name).toLowerCase());
+        if (!r) { r = { id: uid(), name, type: name, items: [], chk: {}, plan: null, sent: false }; j.rooms.push(r); }
+        (items || []).forEach(i => { const x = r.items.find(y => y.name.toLowerCase() === String(i[0]).toLowerCase()); if (x) { x.qty = i[1] || x.qty; x.wish = i[2] || x.wish; } else r.items.push({ name: i[0], qty: i[1] || 1, wish: i[2] || '' }); });
+      });
+    });
+    S.jobs.forEach(j => { if (!seen.has(j.order)) j.gone = true; });
+    // старое (отправлено и снято) — через 30 дней убираем
+    S.jobs = S.jobs.filter(j => !(j.gone && j.sent && Date.now() - (j.sentAt || j.got || 0) > 30 * 864e5));
+    if (!J() || J().gone) { const a = S.jobs.find(j => !j.gone && !j.sent) || S.jobs.find(j => !j.gone); if (a) { S.cur = a.id; S.room = 0; S.wall = 0; } }
+  }
+  store();
+}
+const ROLE = () => (S.me && S.me.r) || '';
+
+// ---------- экран замерщика
+function jobState(j) { return j.gone ? tx('gone') : j.sent ? tx('sentL') : j.rooms.some(r => r.plan && r.plan.walls.some(w => wallL(w))) ? tx('workL') : tx('newL'); }
+function siteFields(pre, s) {
+  const o = objTypes(), rp = SITES().repair || [];
+  return '<div class="grid">' + SITE_F.map(([k, lk]) => {
+    const v = s[k] || '';
+    if (k === 'obj') return '<label class="f"><span>' + esc(tx(lk)) + '</span><select data-s="' + k + '" id="' + pre + k + '"><option></option>' + o.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>';
+    if (k === 'lift') return '<label class="f"><span>' + esc(tx(lk)) + '</span><select data-s="' + k + '" id="' + pre + k + '">' + ['', 'есть', 'есть грузовой', 'нет'].map(x => '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>';
+    if (k === 'repair') return '<label class="f"><span>' + esc(tx(lk)) + '</span><select data-s="' + k + '" id="' + pre + k + '"><option></option>' + rp.map(x => '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>').join('') + '</select></label>';
+    return '<label class="f"' + (k === 'land' || k === 'note' ? ' style="grid-column:1/-1"' : '') + '><span>' + esc(tx(lk)) + '</span><input data-s="' + k + '" id="' + pre + k + '" value="' + esc(v) + '"' + (k === 'floor' ? ' inputmode="numeric"' : '') + (k === 'walls' ? ' placeholder="' + esc(tx('wallsPh')) + '"' : '') + '></label>';
+  }).join('') + '</div>';
+}
+function bindSite(box, s, after) { box.querySelectorAll('[data-s]').forEach(e => { e.oninput = e.onchange = () => { const v = e.value.trim(); if (v) s[e.dataset.s] = v; else delete s[e.dataset.s]; after && after(); }; }); }
+function checkList(list, state, after) {
+  return '<div class="ck">' + list.map((c, i) => '<label class="chk"><input type="checkbox" data-c="' + i + '"' + (state[c] ? ' checked' : '') + '><span>' + esc(c) + '</span></label>').join('') + '</div>';
+}
+function bindChecks(box, list, state, after) { box.querySelectorAll('[data-c]').forEach(e => e.onchange = () => { const c = list[+e.dataset.c]; if (e.checked) state[c] = 1; else delete state[c]; store(); after && after(); }); }
+const cnt = (list, st) => list.filter(c => st[c]).length + '/' + list.length;
+const openUrl = u => { try { if (IN_TG && /^https?:/.test(u)) { TG.openLink(u); return; } } catch (e) { } window.open(u, '_blank'); };
+
+function renderJob() {
+  const j = J(), has = !!j;
+  $('zNone').hidden = has; $('zJob').hidden = !has;
+  $('bJobs').hidden = !S.jobs.length;
+  $('hJob').textContent = tx('job'); $('bJobs').textContent = tx('jobs') + (S.jobs.filter(x => !x.gone && !x.sent).length ? ' (' + S.jobs.filter(x => !x.gone && !x.sent).length + ')' : '');
+  $('zNone').innerHTML = '<h2>' + esc(tx('nojob')) + '</h2><p class="hint" style="font-size:15px">' + esc(tx('nojobH')) + '</p>' + (S.me && S.me.at ? '<p class="hint">' + esc(tx('from')) + ' ' + new Date(S.me.at * 1000).toLocaleString() + '</p>' : '');
+  if (!has) return;
+  const tel = String(j.phone || '').replace(/[^\d+]/g, ''), ck = SITES().site || [];
+  $('jobCard').innerHTML =
+    '<div class="jh"><b>№ ' + esc(j.order) + '</b>' + (j.date ? '<span class="dt">📅 ' + esc(fdate(j.date)) + (j.time ? ' · ' + esc(j.time) : '') + '</span>' : '') + (j.gone ? '<span class="tag bad">' + esc(tx('gone')) + '</span>' : j.sent ? '<span class="tag ok">' + esc(tx('sentL')) + '</span>' : '') + '</div>' +
+    '<div class="kv"><span>' + esc(tx('cli')) + '</span><b>' + esc(j.client || '—') + '</b></div>' +
+    (j.phone ? '<div class="kv"><span>' + esc(t('phone')) + '</span><b>' + esc(j.phone) + '</b><a class="btn sm" href="tel:' + esc(tel) + '">' + esc(tx('call')) + '</a></div>' : '') +
+    '<div class="kv"><span>' + esc(tx('adr')) + '</span><b>' + esc(j.address || '—') + '</b>' + (j.address ? '<button class="btn sm" id="jMap">' + esc(tx('map')) + '</button>' : '') + '</div>' +
+    (j.mgr ? '<div class="kv"><span>' + esc(tx('mgr')) + '</span><b>' + esc(j.mgr) + (j.mphone ? ' · ' + esc(j.mphone) : '') + '</b>' + (j.mphone ? '<a class="btn sm" href="tel:' + esc(String(j.mphone).replace(/[^\d+]/g, '')) + '">📞</a>' : '') + '</div>' : '') +
+    (j.wish ? '<div class="wish">💬 ' + esc(j.wish) + '</div>' : '') +
+    '<details class="sec" id="jSite"' + (siteLine(j.site) ? '' : ' open') + '><summary>' + esc(tx('obj')) + ': <span class="mu" id="jSiteL">' + esc(siteLine(j.site) || '—') + '</span></summary>' + siteFields('js_', j.site) + '</details>' +
+    '<details class="sec" id="jChk"><summary>' + esc(tx('chkSite')) + ' <span class="mu" id="jChkN">' + cnt(ck, j.chk) + '</span></summary>' + checkList(ck, j.chk) + '</details>';
+  if ($('jMap')) $('jMap').onclick = () => openUrl('https://yandex.uz/maps/?text=' + encodeURIComponent(j.address));
+  bindSite($('jSite'), j.site, () => { $('jSiteL').textContent = siteLine(j.site) || '—'; store(); });
+  bindChecks($('jChk'), ck, j.chk, () => $('jChkN').textContent = cnt(ck, j.chk));
+  renderRooms();
+}
+const roomDone = r => r.plan && r.plan.walls.length && r.plan.walls.every(w => wallL(w) > 0);
+function renderRooms() {
+  const j = J(); if (!j) return;
+  $('hRooms').textContent = tx('rooms');
+  $('rtabs').innerHTML = j.rooms.map((r, i) => '<button data-i="' + i + '" class="' + (i === S.room ? 'on' : '') + '">' + esc(r.name) + (r.sent ? ' ✓' : roomDone(r) ? ' •' : '') + '</button>').join('') +
+    '<button id="rAdd" class="add">' + esc(tx('addRoom')) + '</button>';
+  $('rtabs').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { S.room = +b.dataset.i; S.wall = 0; EDIT = null; store(); renderRooms(); });
+  $('rAdd').onclick = addRoomDlg;
+  const r = R(); $('roomBody').hidden = !r;
+  if (!r) { $('roomTop').innerHTML = '<p class="hint" style="margin:0">' + esc(tx('pickRoom')) + '</p>'; return; }
+  const fl = furnFor(r.type || r.name), cl = checksFor(r.items);
+  r.chk = r.chk || {};
+  $('roomTop').innerHTML =
+    '<div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:19px">' + esc(r.name) + (r.added ? ' <small class="mu" style="font-size:13px;font-weight:400">· ' + esc(tx('added')) + '</small>' : '') + '</h3>' +
+    (r.added ? '<button class="btn dang sm" id="rDel">' + esc(tx('delRoom')) + '</button>' : '') + '</div>' +
+    (r.added ? '<label class="f" style="margin-top:8px"><span>' + esc(tx('roomName')) + '</span><input id="rName" value="' + esc(r.name) + '"></label>' : '') +
+    '<div class="tl" style="margin-top:10px">' + esc(tx('furn')) + '</div><ul class="items" id="rItems">' +
+    (r.items.length ? r.items.map((it, k) => '<li><span class="t">' + esc(it.name) + (it.qty > 1 ? ' ×' + it.qty : '') + (it.added ? ' <small class="mu" style="display:inline">· ' + esc(tx('added')) + '</small>' : '') + (it.wish ? '<small>' + esc(it.wish) + '</small>' : '') + '</span>' +
+      (it.added ? '<button class="btn dang sm" data-x="' + k + '">✕</button>' : '') + '</li>').join('') : '<li><span class="t mu">' + esc(tx('noItems')) + '</span></li>') + '</ul>' +
+    '<div class="row" style="margin-top:6px"><input id="rItemIn" list="' + dlist(fl) + '" placeholder="' + esc(tx('itemPh')) + '" style="flex:1 1 180px"><button class="btn" id="rItemAdd">' + esc(tx('addItem')) + '</button></div>' +
+    (cl.length ? '<details class="sec" id="rChk" open><summary>' + esc(tx('toMeasure')) + ' <span class="mu" id="rChkN">' + cnt(cl, r.chk) + '</span></summary>' + checkList(cl, r.chk) + '</details>' : '');
+  if ($('rDel')) $('rDel').onclick = e => { const b = e.target; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = tx('delRoom') + '?'; return; } j.rooms.splice(S.room, 1); S.room = 0; store(); renderRooms(); };
+  if ($('rName')) $('rName').oninput = e => { r.name = e.target.value; store(); const b = $('rtabs').children[S.room]; if (b) b.textContent = r.name; };
+  if ($('rName')) $('rName').onchange = () => renderRooms();
+  $('rItems').querySelectorAll('[data-x]').forEach(b => b.onclick = () => { r.items.splice(+b.dataset.x, 1); store(); renderRooms(); });
+  const addIt = () => { const v = $('rItemIn').value.trim(); if (!v) { $('rItemIn').focus(); return; } r.items.push({ name: v, qty: 1, added: true }); store(); renderRooms(); };
+  $('rItemAdd').onclick = addIt; $('rItemIn').onkeydown = e => { if (e.key === 'Enter') addIt(); };
+  if ($('rChk')) bindChecks($('rChk'), cl, r.chk, () => $('rChkN').textContent = cnt(cl, r.chk));
+  renderOrd(); renderWalls(); draw(); msg();
+}
+function addRoomDlg() {
+  const j = J(), list = roomsFor(j.site && j.site.obj);
+  openDlg('<h3 style="margin-top:0">' + esc(tx('pickRoom')) + '</h3><div class="types">' + list.map(x => '<button data-r="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' +
+    '<label class="f" style="margin-top:12px"><span>' + esc(tx('roomOther')) + '</span><input id="dRoom"></label>' +
+    '<div class="row" style="margin-top:10px"><button class="btn pri" id="dOk">' + esc(t('done')) + '</button><button class="btn" id="dX">' + esc(t('cancel')) + '</button></div>');
+  const add = (name, type) => {
+    name = String(name || '').trim(); if (!name) return;
+    let nm = name, k = 2; while (j.rooms.some(r => r.name.toLowerCase() === nm.toLowerCase())) nm = name + ' ' + k++;
+    j.rooms.push({ id: uid(), name: nm, type: type || name, items: [], chk: {}, plan: null, sent: false, added: true });
+    S.room = j.rooms.length - 1; S.wall = 0; j.sent = false; store(); closeDlg(); renderRooms(); $('rItemIn') && $('rItemIn').focus();
+  };
+  $('dlgBox').querySelectorAll('[data-r]').forEach(b => b.onclick = () => add(b.dataset.r, b.dataset.r));
+  $('dOk').onclick = () => add($('dRoom').value); $('dX').onclick = closeDlg;
+}
+function jobsDlg() {
+  openDlg('<h3 style="margin-top:0">' + esc(tx('jobs')) + '</h3><ul class="list">' + S.jobs.map(j => '<li class="' + (j.id === S.cur ? 'on' : '') + '"><span class="t">' +
+    esc('№ ' + j.order + ' · ' + (j.client || '')) + '<br><small class="mu">' + esc([j.date ? fdate(j.date) + (j.time ? ' ' + j.time : '') : '', j.address, j.rooms.map(r => r.name).join(', '), jobState(j)].filter(Boolean).join(' · ')) + '</small></span>' +
+    '<button class="btn" data-o="' + j.id + '">' + esc(t('open')) + '</button>' + (j.gone ? '<button class="btn dang" data-d="' + j.id + '">✕</button>' : '') + '</li>').join('') +
+    '</ul><div class="row" style="margin-top:10px"><button class="btn" id="dX">' + esc(t('close')) + '</button></div>');
+  $('dX').onclick = closeDlg;
+  $('dlgBox').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { S.cur = b.dataset.o; S.room = 0; S.wall = 0; EDIT = null; store(); closeDlg(); all(); window.scrollTo(0, 0); });
+  $('dlgBox').querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = t('sure'); return; }
+    S.jobs = S.jobs.filter(j => j.id !== b.dataset.d); if (!J()) S.cur = (S.jobs[0] || {}).id; store(); jobsDlg(); all();
+  });
+}
 
 // ---------- список мебели из Google-таблицы «Studio BT. Изделия для замера» ----------
 // Столбцы: Группа | Изделие | Ширина | Высота | Глубина | От пола | До потолка | Узбекский | Азербайджанский | Английский.
@@ -282,7 +512,6 @@ function loadCat() {
     if (applyCat(rows)) { try { localStorage.setItem(CAT_KEY, JSON.stringify(rows)); } catch (e) { } if (EDIT && EDIT.pick) renderEdit(); }
   }).catch(() => { });
 }
-
 // ---------- геометрия: как в «Замер в Базис» ----------
 function wallL(w) { const v = [w.len, ...(w.len3 || [])].map(num).filter(x => x > 0); return v.length ? Math.min(...v) : 0; }   // меньшая из всех длин
 function order(m) { const n = m.walls.length, f = Math.min(Math.max(m.front || 0, 0), n - 1); return m.walls.map((w, i) => m.walls[(i + f) % n]); }
@@ -307,25 +536,23 @@ function geom(it, Lw, Hw) {
 const placed = it => { if ((TY[it.type] || {}).k === 'f') { const w = M().walls.find(v => v.items.indexOf(it) >= 0) || {}, g = fgeom(it, wallL(w) || 3000, num(w.h) || num(M().height) || 2700); return g.w > 0 && g.h > 0; }
   return num(it.x) != null && (num(it.y) != null || it.top) && num(it.w) > 0 && num(it.h) > 0; };
 function wname(i, n) { if (i === 0) return t('fl'); return t('wall') + ' ' + (i + 1); }
-
-// ---------- поля заказа и помещения ----------
+// ---------- параметры помещения (высота, число стен, плинтус) и примечание
 function fld(id, key, val, type, wide) { return '<label class="f"' + (wide ? ' style="grid-column:1/-1"' : '') + '><span>' + esc(t(key)) + '</span><input id="' + id + '" ' + (type || '') + ' value="' + esc(val) + '"></label>'; }
 function renderOrd() {
   const m = M();
-  $('fOrd').innerHTML = fld('o_order', 'order', m.order, 'inputmode="numeric"') + fld('o_product', 'product', m.product) + fld('o_client', 'client', m.client) +
-    fld('o_phone', 'phone', m.phone, 'type="tel"') + fld('o_address', 'address', m.address, '', 1) + fld('o_measurer', 'measurer', m.measurer) + fld('o_date', 'date', m.date, 'type="date"');
-  ['order', 'product', 'client', 'phone', 'address', 'measurer', 'date'].forEach(k => $('o_' + k).oninput = e => { m[k] = e.target.value; if (k === 'measurer') S.measurer = m[k]; delete m.sample; store(); msg(); });
   $('fRoom').innerHTML = fld('r_h', 'height', m.height, 'inputmode="decimal"') +
     '<label class="f"><span>' + esc(t('nwalls')) + '</span><select id="r_n">' + [2, 3, 4, 5, 6, 7, 8].map(n => '<option' + (n === m.walls.length ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>' +
     '<label class="chk" style="grid-column:1/-1"><input type="checkbox" id="r_pl"' + (m.pl !== false ? ' checked' : '') + '>' + esc(t('plinth')) + '</label>' +
     (m.pl !== false ? fld('r_plh', 'plh', m.plh == null ? 80 : m.plh, 'inputmode="decimal"') + fld('r_plt', 'plt', m.plt == null ? 16 : m.plt, 'inputmode="decimal"') : '');
-  $('r_h').oninput = e => { m.height = e.target.value; store(); draw(); drawEl(); };
-  $('r_pl').onchange = e => { m.pl = e.target.checked; store(); renderOrd(); };
-  if ($('r_plh')) $('r_plh').oninput = e => { m.plh = e.target.value; store(); };
-  if ($('r_plt')) $('r_plt').oninput = e => { m.plt = e.target.value; store(); };
-  $('r_n').onchange = e => { const n = +e.target.value; while (m.walls.length < n) m.walls.push({ len: '', len3: ['', '', ''], h: '', angle: 90, items: [] }); m.walls.length = n; if (m.front >= n) m.front = 0; if (S.wall >= n) S.wall = 0; store(); renderWalls(); draw(); msg(); };
-  $('note').value = m.note || ''; $('note').oninput = e => { m.note = e.target.value; store(); };
+  $('r_h').oninput = e => { m.height = e.target.value; touch(); draw(); drawEl(); };
+  $('r_pl').onchange = e => { m.pl = e.target.checked; touch(); renderOrd(); };
+  if ($('r_plh')) $('r_plh').oninput = e => { m.plh = e.target.value; touch(); };
+  if ($('r_plt')) $('r_plt').oninput = e => { m.plt = e.target.value; touch(); };
+  $('r_n').onchange = e => { const n = +e.target.value; while (m.walls.length < n) m.walls.push({ len: '', len3: ['', '', ''], h: '', angle: 90, items: [] }); m.walls.length = n; if (m.front >= n) m.front = 0; if (S.wall >= n) S.wall = 0; touch(); renderWalls(); draw(); msg(); };
+  $('note').value = m.note || ''; $('note').oninput = e => { m.note = e.target.value; touch(); };
 }
+// замер поменялся — помещение снова «не отправлено»
+function touch() { const r = R(), j = J(); if (r) { r.sent = false; if (!r.plan) r.plan = M(); } if (j) j.sent = false; store(); }
 
 // ---------- план ----------
 function draw() {
@@ -368,7 +595,6 @@ function draw() {
     n < 3 ? '' : gap < 5 ? '<b class="good">' + esc(t('closed')) + '</b>' : '<b class="bad">' + esc(t('gap')) + ' ' + Math.round(gap) + ' ' + esc(t('mm')) + '</b>';
 }
 const ro = new ResizeObserver(() => { draw(); drawEl(); }); ro.observe($('fig'));
-
 // ---------- стены ----------
 let EDIT = null;
 function renderWalls() {
@@ -385,14 +611,14 @@ function renderWalls() {
     '<div class="fig el" id="elf"><svg id="el"></svg></div>' +
     '<h3 style="margin:14px 0 0;font-size:16px">' + esc(t('elems')) + '</h3><ul class="items" id="its"></ul>' +
     '<div class="row" style="margin-top:8px"><button class="btn" id="bAdd">' + esc(t('add')) + '</button></div><div id="edit"></div>';
-  $('w_fr').onchange = e => { if (e.target.checked) m.front = i; else if (m.front === i) m.front = 0; store(); renderWalls(); draw(); };
+  $('w_fr').onchange = e => { if (e.target.checked) m.front = i; else if (m.front === i) m.front = 0; touch(); renderWalls(); draw(); };
   [0, 1, 2].forEach(k => $('w_l' + k).oninput = e => { w.len3[k] = e.target.value; upd(); });
   $('w_len').oninput = e => { w.len = e.target.value; upd(); };
-  $('w_h').oninput = e => { w.h = e.target.value; store(); drawEl(); };
-  $('w_ln').oninput = e => { w.lean = e.target.value; store(); };
-  $('w_ld').onchange = e => { w.leanOut = e.target.value === 'out'; store(); };
-  $('w_a').oninput = e => { w.angle = num(e.target.value) ?? 90; store(); draw(); };
-  function upd() { delete m.sample; store(); draw(); drawEl(); const b = $('tabs').children[i]; if (b) b.textContent = (i + 1) + (wallL(w) ? ' · ' + Math.round(wallL(w)) : ''); msg(); }
+  $('w_h').oninput = e => { w.h = e.target.value; touch(); drawEl(); };
+  $('w_ln').oninput = e => { w.lean = e.target.value; touch(); };
+  $('w_ld').onchange = e => { w.leanOut = e.target.value === 'out'; touch(); };
+  $('w_a').oninput = e => { w.angle = num(e.target.value) ?? 90; touch(); draw(); };
+  function upd() { delete m.sample; touch(); draw(); drawEl(); const b = $('tabs').children[i]; if (b) b.textContent = (i + 1) + (wallL(w) ? ' · ' + Math.round(wallL(w)) : ''); msg(); }
   $('bAdd').onclick = () => { EDIT = { pick: true }; renderEdit(); };
   new ResizeObserver(drawEl).observe($('elf'));
   renderItems(); renderEdit();
@@ -422,9 +648,9 @@ function renderEdit() {
       '</div><div class="row" style="margin-top:10px"><button class="btn" id="eX">' + esc(t('cancel')) + '</button></div></div>';
     box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
       const ty = b.dataset.t, d = DEF[ty] || ['', '', '', ''];
-      if ((TY[ty] || {}).k === 'f') { const f = FDEF[ty] || ['', '', '', 0]; w.items.push({ id: uid(), type: ty, w: f[0], h: f[1], d: f[2], x: 0, xr: '', y: f[3], top: !!f[4], gt: f[4] ? 0 : '', note: '' }); EDIT = { k: w.items.length - 1 }; store(); renderItems(); renderEdit(); drawEl(); draw(); return; }
+      if ((TY[ty] || {}).k === 'f') { const f = FDEF[ty] || ['', '', '', 0]; w.items.push({ id: uid(), type: ty, w: f[0], h: f[1], d: f[2], x: 0, xr: '', y: f[3], top: !!f[4], gt: f[4] ? 0 : '', note: '' }); EDIT = { k: w.items.length - 1 }; touch(); renderItems(); renderEdit(); drawEl(); draw(); return; }
       w.items.push({ id: uid(), type: ty, w: d[0], h: d[1], x: '', y: d[3] === 0 || d[3] ? d[3] : '', fromRight: false, top: ty === 'beam', d: '', count: 1, sill: '', note: '' });
-      EDIT = { k: w.items.length - 1 }; store(); renderItems(); renderEdit(); drawEl(); draw();
+      EDIT = { k: w.items.length - 1 }; touch(); renderItems(); renderEdit(); drawEl(); draw();
     });
     $('eX').onclick = () => { EDIT = null; renderEdit(); };
     box.scrollIntoView({ block: 'nearest' }); return;
@@ -440,13 +666,13 @@ function renderEdit() {
     '<div class="row"><label class="chk"><input type="checkbox" id="e_r"' + (it.fromRight ? ' checked' : '') + '>' + esc(t('fromR')) + '</label>' +
     (!p && !o ? '<label class="chk"><input type="checkbox" id="e_t"' + (it.top ? ' checked' : '') + '>' + esc(t('top')) + '</label><button class="btn" id="e_f">' + esc(t('full')) + '</button>' : '') + '</div>' +
     '<div class="row" style="margin-top:6px"><button class="btn pri" id="eOk">' + esc(t('done')) + '</button><button class="btn dang" id="eDel">' + esc(t('del')) + '</button></div></div>';
-  const bind = (id, k) => { const el = $(id); if (el) el.oninput = e => { it[k] = e.target.value; store(); renderItems(); drawEl(); draw(); }; };
+  const bind = (id, k) => { const el = $(id); if (el) el.oninput = e => { it[k] = e.target.value; touch(); renderItems(); drawEl(); draw(); }; };
   bind('e_w', 'w'); bind('e_h', 'h'); bind('e_x', 'x'); bind('e_y', 'y'); bind('e_d', 'd'); bind('e_c', 'count'); bind('e_s', 'sill'); bind('e_n', 'note');
-  $('e_r').onchange = e => { it.fromRight = e.target.checked; store(); renderItems(); drawEl(); draw(); };
-  if ($('e_t')) $('e_t').onchange = e => { it.top = e.target.checked; store(); renderEdit(); renderItems(); drawEl(); };
-  if ($('e_f')) $('e_f').onclick = () => { it.top = false; it.y = 0; it.h = num(w.h) || num(M().height) || 2700; store(); renderEdit(); renderItems(); drawEl(); };
+  $('e_r').onchange = e => { it.fromRight = e.target.checked; touch(); renderItems(); drawEl(); draw(); };
+  if ($('e_t')) $('e_t').onchange = e => { it.top = e.target.checked; touch(); renderEdit(); renderItems(); drawEl(); };
+  if ($('e_f')) $('e_f').onclick = () => { it.top = false; it.y = 0; it.h = num(w.h) || num(M().height) || 2700; touch(); renderEdit(); renderItems(); drawEl(); };
   $('eOk').onclick = () => { EDIT = null; renderEdit(); msg(); };
-  $('eDel').onclick = () => { w.items.splice(EDIT.k, 1); EDIT = null; store(); renderItems(); renderEdit(); drawEl(); draw(); };
+  $('eDel').onclick = () => { w.items.splice(EDIT.k, 1); EDIT = null; touch(); renderItems(); renderEdit(); drawEl(); draw(); };
   box.scrollIntoView({ block: 'nearest' });
 }
 function furnEdit(box, w, it, T) {
@@ -456,12 +682,12 @@ function furnEdit(box, w, it, T) {
     '<label class="f" style="grid-column:1/-1"><span>' + esc(t('enote')) + '</span><input id="f_n" value="' + esc(it.note || '') + '"></label></div>' +
     '<div class="row"><label class="chk"><input type="checkbox" id="f_t"' + (it.top ? ' checked' : '') + '>' + esc(t('fTop')) + '</label><button class="btn" id="f_a">' + esc(t('fAll')) + '</button></div>' +
     '<div class="row" style="margin-top:6px"><button class="btn pri" id="eOk">' + esc(t('done')) + '</button><button class="btn dang" id="eDel">' + esc(t('del')) + '</button></div></div>';
-  const upd = () => { store(); renderItems(); drawEl(); draw(); };
+  const upd = () => { touch(); renderItems(); drawEl(); draw(); };
   [['f_l', 'x'], ['f_r', 'xr'], ['f_w', 'w'], ['f_y', 'y'], ['f_h', 'h'], ['f_d', 'd'], ['f_g', 'gt'], ['f_n', 'note']].forEach(q => { const el = $(q[0]); if (el) el.oninput = e => { it[q[1]] = e.target.value; upd(); }; });
-  $('f_t').onchange = e => { it.top = e.target.checked; if (it.top && it.gt === '') it.gt = 0; store(); renderEdit(); upd(); };
-  $('f_a').onclick = () => { it.x = 0; it.xr = 0; it.w = ''; store(); renderEdit(); upd(); };
+  $('f_t').onchange = e => { it.top = e.target.checked; if (it.top && it.gt === '') it.gt = 0; touch(); renderEdit(); upd(); };
+  $('f_a').onclick = () => { it.x = 0; it.xr = 0; it.w = ''; touch(); renderEdit(); upd(); };
   $('eOk').onclick = () => { EDIT = null; renderEdit(); msg(); };
-  $('eDel').onclick = () => { w.items.splice(EDIT.k, 1); EDIT = null; store(); renderItems(); renderEdit(); drawEl(); draw(); };
+  $('eDel').onclick = () => { w.items.splice(EDIT.k, 1); EDIT = null; touch(); renderItems(); renderEdit(); drawEl(); draw(); };
   box.scrollIntoView({ block: 'nearest' });
 }
 function drawEl() {
@@ -483,34 +709,57 @@ function drawEl() {
   g += '<text x="' + (X(0) + 4) + '" y="' + (oy + 16) + '" font-size="12" fill="var(--mu)">0</text>';
   s.innerHTML = g;
 }
-
-// ---------- файл для Базиса ----------
-function exportJSON() {
-  const m = M(), ws = order(m), n = ws.length;
+// ---------- файл для Базиса (формат «Замер в Базис», одно помещение)
+function exportJSON(j, r) {
+  const m = r.plan || blankPlan(), ws = order(m), n = ws.length;
   const names = n === 4 ? ['Стена лицевая', 'Стена правая', 'Стена противоположная', 'Стена левая'] : ws.map((w, i) => i === 0 ? 'Стена лицевая' : i === 1 ? 'Стена правая' : i === n - 1 ? 'Стена левая' : 'Стена ' + (i + 1));
   const N = v => num(v);
   return {
-    name: [m.order, m.product].filter(Boolean).join(' '), address: m.address, date: m.date, height: N(m.height) || 2700, thick: WALL_TH, plinth: m.pl === false ? null : { h: N(m.plh) || 80, t: N(m.plt) || 16 },
+    name: [j.order, r.name].filter(Boolean).join(' '), address: j.address, date: today(), height: N(m.height) || 2700, thick: WALL_TH, plinth: m.pl === false ? null : { h: N(m.plh) || 80, t: N(m.plt) || 16 },
     walls: ws.map((w, i) => ({ name: names[i], length: wallL(w) || null, len3: (w.len3 || []).map(N).filter(v => v != null), height: N(w.h), angle: N(w.angle) ?? 90,
       lean: Math.abs(N(w.lean) || 0) ? (w.leanOut ? -1 : 1) * Math.abs(N(w.lean)) : 0,
-      items: (w.items || []).filter(it => (TY[it.type] || {}).k !== 'f' || placed(it)).map(it => (TY[it.type] || {}).k === 'f' ? (function () {
+      items: (w.items || []).filter(it => (TY[it.type] || {}).k !== 'f' || placedIn(it, w, m)).map(it => (TY[it.type] || {}).k === 'f' ? (function () {
         const Lw = wallL(w) || 0, Hw = N(w.h) || N(m.height) || 2700, g = fgeom(it, Lw, Hw);
         return { type: it.type, w: Math.round(g.w), h: Math.round(g.h), x: Math.round(g.x0), y: Math.round(g.y0), fromRight: false, d: Math.round(g.d) || null, note: it.note || '',
           ex: { furn: 1, name: TY[it.type] ? TY[it.type].ru : it.type, zone: TY[it.type] ? (TY[it.type].grp || (G.find(g => g[3].some(x => x[0] === it.type)) || ['Мебель: прочее'])[0].replace(/^Мебель: /, '')) : '', left: Math.round(g.x0), right: Math.round(Lw - g.x0 - g.w), floor: Math.round(g.y0), top: !!it.top, gapTop: it.top ? (N(it.gt) || 0) : Math.round(Hw - g.y0 - g.h) } };
       })() : ({ type: it.type, w: N(it.w), h: N(it.h), x: N(it.x), y: it.top ? null : N(it.y), fromRight: !!it.fromRight, d: N(it.d), note: it.note || '',
         ex: { top: !!it.top, count: Math.max(1, Math.round(N(it.count) || 1)), sill: N(it.sill) } })) })),
-    studiobt: { v: 1, app: 'Studio BT Замер', order: m.order, product: m.product, client: m.client, phone: m.phone, measurer: m.measurer, note: m.note, front: 'Стена лицевая' }
+    studiobt: { v: 2, app: 'Studio BT Замер', order: j.order, product: r.name, room: r.name, items: r.items.map(i => i.name), client: j.client, phone: j.phone, measurer: (S.me && S.me.n) || '', note: m.note, front: 'Стена лицевая' }
   };
 }
-const fname = m => ('Замер ' + [m.order, m.product, m.date].filter(Boolean).join(' ')).replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.json';
+const placedIn = (it, w, m) => { const g = fgeom(it, wallL(w) || 3000, num(w.h) || num(m.height) || 2700); return g.w > 0 && g.h > 0; };
+// весь заказ: помещения (только с замером стен — в Базис; без стен — только изделия)
+function zamerPayload(j, rooms, part) {
+  const p = { kind: 'zamer', v: 2, order: j.order, by: (S.me && S.me.n) || '', site: j.site || {}, rooms: rooms.map(r => {
+    const cl = checksFor(r.items).filter(c => (r.chk || {})[c]);
+    const o = { name: r.name, type: r.type || r.name, items: r.items.map(i => i.added ? { name: i.name, qty: i.qty || 1, added: 1 } : { name: i.name, qty: i.qty || 1 }) };
+    if (r.added) o.added = 1;
+    if (r.plan && r.plan.walls.some(w => wallL(w))) o.plan = exportJSON(j, r);
+    if (r.plan && r.plan.note) o.note = r.plan.note;
+    if (cl.length) o.checked = cl;
+    return o; }) };
+  if (part) { p.part = part; p.last = part[0] === part[1]; } else p.last = true;
+  return p;
+}
+const fname = (j, r) => ('Замер ' + [j.order, r ? r.name : '', today()].filter(Boolean).join(' ')).replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.json';
+let MSGT = null;
 function msg(text, bad) {
-  const m = M(); const el = $('msg');
+  const el = $('msg');
   if (text) { el.textContent = text; el.style.color = bad ? 'var(--ac)' : 'var(--ok)'; return; }
   el.style.color = '';
-  if (MODE === 't') { const d = TD(), n = d.items.filter(i => i.name).length; el.textContent = (d.order ? '№ ' + d.order + ' · ' : '') + (d.client || '') + (n ? ' · ' + tt('items').toLowerCase() + ': ' + n : ''); return; }
-  el.textContent = (!m.order || !m.product) ? t('needord') : fname(m);
+  if (MODE === 't') { const d = TD(), n = tzItems(d).length; el.textContent = (d.order ? '№ ' + d.order + ' · ' : '') + (d.client || '') + (n ? ' · ' + tt('items').toLowerCase() + ': ' + n : ''); return; }
+  const j = J(); if (!j) { el.textContent = ''; return; }
+  const rs = j.rooms.filter(r => !roomDone(r)).map(r => r.name);
+  el.textContent = '№ ' + j.order + (rs.length ? ' · ' + tx('noWalls').toLowerCase() + rs.join(', ') : ' · ' + j.rooms.length + ' ' + tx('rooms').toLowerCase());
 }
-function ready() { const m = M(); if (!m.order || !m.product) { msg(t('needord'), 1); $(!m.order ? 'o_order' : 'o_product').focus(); return false; } return true; }
+function zReady() {
+  const j = J(); if (!j) return null;
+  if (!j.rooms.length) { msg(tx('pickRoom'), 1); return null; }
+  const miss = j.rooms.filter(r => !roomDone(r)).map(r => r.name);
+  if (miss.length && !zReady.sure) { zReady.sure = true; msg(tx('noWalls') + miss.join(', ') + tx('again'), 1); return null; }
+  zReady.sure = false;
+  return j;
+}
 let DL = null;
 // сохранение файла: в Claude — через downloads, на обычном сайте — обычной загрузкой
 async function saveFile(name, data) {
@@ -519,11 +768,8 @@ async function saveFile(name, data) {
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
-$('bSave').onclick = async () => {
-  if (!ready()) return; const data = JSON.stringify(exportJSON(), null, 1);
-  try { await saveFile(fname(M()), data); msg(t('saved')); } catch (e) { msg(t('nosave'), 1); }
-};
-// Telegram: приложение открыто кнопкой «📐 Замер» в боте — замер уходит боту сам (не больше 4096 байт)
+async function zSave() { const j = zReady(); if (!j) return; try { await saveFile(fname(j), JSON.stringify(zamerPayload(j, j.rooms), null, 1)); msg(t('saved')); } catch (e) { msg(t('nosave'), 1); } }
+// Telegram: приложение открыто кнопкой в боте — замер уходит боту сам (не больше 4096 байт; больше — по помещениям)
 const TG = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData !== undefined ? window.Telegram.WebApp : null;
 const IN_TG = !!(TG && TG.platform && TG.platform !== 'unknown');
 const LIM = 4096, B = s => new TextEncoder().encode(s).length;
@@ -534,52 +780,34 @@ async function pack(data) {
   let bin = ''; for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
   const z = 'Z1:' + btoa(bin); return B(z) <= LIM ? z : null;
 }
-$('bSend').onclick = async () => {
-  if (!ready()) return;
-  const z = await pack(JSON.stringify(exportJSON()));
+function sendTG(z) { if (!IN_TG) throw new Error('not tg'); TG.sendData(z); }
+async function zSend() {
+  const j = zReady(); if (!j) return;
+  let z = await pack(JSON.stringify(zamerPayload(j, j.rooms)));
+  if (z) {
+    const prev = j.rooms.map(r => r.sent);
+    j.rooms.forEach(r => r.sent = true); j.sent = true; j.sentAt = Date.now(); store();
+    try { sendTG(z); } catch (e) { j.rooms.forEach((r, i) => r.sent = prev[i]); j.sent = false; store(); msg(t('tgonly'), 1); }
+    return;
+  }
+  // не помещается — по одному помещению (бот собирает их в заказ)
+  const left = j.rooms.filter(r => !r.sent), n = j.rooms.length, r = left[0];
+  if (!r) { j.rooms.forEach(x => x.sent = false); return zSend(); }
+  const k = n - left.length + 1;
+  z = await pack(JSON.stringify(zamerPayload(j, [r], [k, n])));
   if (!z) { msg(t('big'), 1); return; }
-  try { TG.sendData(z); } catch (e) { msg(t('tgonly'), 1); }
-};
-if (IN_TG) {
-  try { TG.ready(); TG.expand(); } catch (e) {}
-  $('bSend').style.display = ''; $('bSave').classList.remove('pri');
+  r.sent = true; if (left.length === 1) { j.sent = true; j.sentAt = Date.now(); } store();
+  msg(left.length === 1 ? tx('partLast').replace('{n}', n) : tx('part').replace('{r}', r.name).replace('{a}', k).replace('{n}', n));
+  try { sendTG(z); } catch (e) { r.sent = false; j.sent = false; store(); msg(t('tgonly'), 1); }
 }
-$('bCopy').onclick = async () => {
-  if (!ready()) return; const data = JSON.stringify(exportJSON());
+async function zCopy() {
+  const j = zReady(); if (!j) return; const raw = JSON.stringify(zamerPayload(j, j.rooms)), z = await pack(raw), data = z && z.startsWith('Z1:') ? z : raw;
   try { await navigator.clipboard.writeText(data); msg(t('copied')); }
   catch (e) { openDlg('<h3>' + esc(t('copy')) + '</h3><pre class="js">' + esc(data) + '</pre><div class="row"><button class="btn" id="dX">' + esc(t('close')) + '</button></div>'); $('dX').onclick = closeDlg; }
-};
-
-// ---------- список замеров ----------
+}
 function openDlg(h) { $('dlgBox').innerHTML = h; $('dlg').classList.add('on'); }
 function closeDlg() { $('dlg').classList.remove('on'); }
 $('dlg').onclick = e => { if (e.target === $('dlg')) closeDlg(); };
-function renderList() {
-  openDlg('<h3 style="margin-top:0">' + esc(t('list')) + '</h3><ul class="list">' + S.list.map(m => '<li class="' + (m.id === S.cur ? 'on' : '') + '"><span class="t">' + esc((m.order ? '№ ' + m.order + ' · ' : '') + (m.product || '—')) +
-    '<br><small style="color:var(--mu)">' + esc([m.client, m.date].filter(Boolean).join(' · ')) + (m.sample ? ' · ' + esc(t('example')) : '') + '</small></span>' +
-    '<button class="btn" data-o="' + m.id + '">' + esc(t('open')) + '</button><button class="btn" data-c="' + m.id + '">' + esc(t('dup')) + '</button><button class="btn dang" data-d="' + m.id + '">✕</button></li>').join('') +
-    '</ul><div class="row" style="margin-top:10px"><button class="btn" id="dX">' + esc(t('close')) + '</button></div>');
-  $('dX').onclick = closeDlg;
-  $('dlgBox').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { S.cur = b.dataset.o; S.wall = 0; EDIT = null; store(); closeDlg(); all(); });
-  $('dlgBox').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const c = JSON.parse(JSON.stringify(S.list.find(m => m.id === b.dataset.c))); c.id = uid(); delete c.sample; c.date = today(); S.list.unshift(c); S.cur = c.id; store(); closeDlg(); all(); });
-  $('dlgBox').querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
-    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = t('sure'); return; }
-    S.list = S.list.filter(m => m.id !== b.dataset.d); if (!S.list.length) S.list.push(blank()); if (!S.list.find(m => m.id === S.cur)) S.cur = S.list[0].id; store(); renderList(); all();
-  });
-}
-$('bList').onclick = renderList;
-$('bNew').onclick = () => { const m = blank(); S.list.unshift(m); S.cur = m.id; S.wall = 0; EDIT = null; store(); all(); $('o_order').focus(); };
-
-// ---------- язык ----------
-function langBtns() { LANGS.forEach(c => $('l' + c).classList.toggle('on', (S.lang || 'ru') === c)); document.documentElement.lang = S.lang || 'ru'; }
-function lang(l) { S.lang = l; store(); langBtns(); all(); }
-LANGS.forEach(c => $('l' + c).onclick = () => lang(c));
-function all() {
-  $('ttl').textContent = t('ttl'); $('hOrd').textContent = t('ord'); $('bList').textContent = t('list'); $('bNew').textContent = t('nw');
-  $('hPlan').textContent = t('plan'); $('hWalls').textContent = t('walls'); $('hWallsH').textContent = t('wallsH'); $('hNote').textContent = t('notes');
-  $('bSave').textContent = t('save'); $('bSend').textContent = t('send'); $('bCopy').textContent = t('copy'); $('hStore').textContent = t('store');
-  renderOrd(); renderWalls(); draw(); msg();
-}
 
 // ================================================================ ТЗ (вкладка «ТЗ»)
 // Форма ТЗ та же, что в программе «Studio BT. Управление предприятием»: схема и списки приходят из tz.json
@@ -621,13 +849,8 @@ const LT = {
 };
 const tt = k => (LT[k] || [k])[LI()] || (LT[k] || [k])[0];
 const TKEY = 'studiobt.tz.v1', LKEY = 'studiobt.tz.lists';
-var MODE = 'z', TL = null;
+var TL = null;
 try { TL = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { TL = null; }
-function tzBlank() { return { id: uid(), order: '', client: '', phone: '', address: '', by: S.measurer || '', date: today(), items: [], sign: null, signer: '', sent: false }; }
-function tzLoad() { try { const v = JSON.parse(localStorage.getItem(TKEY) || 'null'); if (v && v.list) return v; } catch (e) { } const d = tzBlank(); return { list: [d], cur: d.id }; }
-const TS = tzLoad();
-const TD = () => TS.list.find(d => d.id === TS.cur) || TS.list[0];
-function tstore() { try { localStorage.setItem(TKEY, JSON.stringify(TS)); } catch (e) { } }
 function loadLists(force) {
   fetch('tz.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
     if (!j || !j.schema) return;
@@ -643,7 +866,6 @@ const dlist = (() => { let n = 0; const cache = {}; return vals => {
 const L_ = k => (TL && TL.lists && TL.lists[k]) || [];
 const CASC = (x, g) => (TL && TL.casc && TL.casc[x] && TL.casc[x][g]) || [];
 function inp(cls, val, ph, list, extra) { return '<input class="' + cls + '" value="' + esc(val || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (list ? ' list="' + list + '"' : '') + (extra || '') + '>'; }
-
 // ---- поля изделия по схеме
 function rowHTML(r, tz) {
   const [ty, k, lbl] = r, g = s => tz[k + s] || '';
@@ -680,20 +902,6 @@ function hwRowHTML(x) {
     inp('hwn', x.n, tt('hwN')) + '<button class="btn dang hwx" type="button" aria-label="✕">✕</button></div>';
 }
 function filledN(tz) { return Object.keys(tz).filter(k => k !== 'hw' && String(tz[k] || '').trim()).length + ((tz.hw || []).filter(x => x.b || x.n).length); }
-function itemHTML(it, i) {
-  const secs = (TL && TL.schema) || [];
-  return '<details class="it pan"' + (it.open ? ' open' : '') + ' data-i="' + i + '"><summary><b>' + esc(it.name || '—') + '</b>' +
-    '<small>' + esc([it.room, (+it.qty > 1 ? it.qty + ' ' : '')].filter(Boolean).join(' · ')) + ' · ' + filledN(it.tz || {}) + '</small></summary>' +
-    '<div class="grid" style="margin-top:10px">' +
-    '<label class="f"><span>' + esc(tt('iname')) + '</span>' + inp('ii', it.name, '', dlist(L_('goods')), ' data-f="name"') + '</label>' +
-    '<label class="f"><span>' + esc(tt('iroom')) + '</span>' + inp('ii', it.room, '', dlist(L_('rooms')), ' data-f="room"') + '</label>' +
-    '<label class="f"><span>' + esc(tt('iqty')) + '</span>' + inp('ii', it.qty || 1, '', '', ' data-f="qty" inputmode="numeric"') + '</label></div>' +
-    (secs.length ? secs.map(([title, rows], si) => '<details class="sec"' + (si < 2 ? ' open' : '') + '><summary>' + esc(title) + '</summary>' +
-      rows.map(r => rowHTML(r, it.tz || {})).join('') + '</details>').join('') : '<p class="hint">' + esc(tt('lnone')) + '</p>') +
-    '<p class="hint">' + esc(tt('photosH')) + '</p>' +
-    '<div class="row" style="margin-top:8px"><button class="btn dang idel" type="button">' + esc(tt('idel')) + '</button></div></details>';
-}
-
 // ---- чтение формы изделия в объект
 function readItem(box, it) {
   const tz = {};
@@ -711,29 +919,6 @@ function depUpd(box) {
     r.hidden = !on;
   });
 }
-function bindItem(box, it) {
-  const save = () => { readItem(box, it); delete TD().sent; TD().sent = false; tstore(); const s = box.querySelector('summary small'); if (s) s.textContent = [it.room, (+it.qty > 1 ? it.qty : '')].filter(Boolean).join(' · ') + ' · ' + filledN(it.tz); box.querySelector('summary b').textContent = it.name || '—'; };
-  box.addEventListener('input', e => {
-    const el = e.target;
-    if (el.classList.contains('grp')) { const dec = el.parentNode.querySelector('.dec'); dec.setAttribute('list', dlist(CASC(el.dataset.x, el.value.trim()))); }
-    if (el.classList.contains('tb')) { const tech = (TL && TL.tech && TL.tech[el.dataset.at]) || {}; el.parentNode.querySelector('.tm').setAttribute('list', dlist(tech[el.value.trim()] || [])); }
-    if (el.classList.contains('hwt')) el.parentNode.querySelector('.hwb').setAttribute('list', dlist(hwBrands(el.value)));
-    depUpd(box); save();
-  });
-  box.addEventListener('change', () => { depUpd(box); save(); });
-  box.addEventListener('toggle', () => { it.open = box.open; tstore(); });
-  box.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
-    if (b.classList.contains('hwadd')) { b.previousElementSibling.insertAdjacentHTML('beforeend', hwRowHTML({ t: '', b: '', n: '' })); b.previousElementSibling.lastElementChild.querySelector('input').focus(); }
-    else if (b.classList.contains('hwx')) { b.parentNode.remove(); save(); }
-    else if (b.classList.contains('idel')) {
-      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = tt('idel') + '?'; return; }
-      const d = TD(); d.items.splice(d.items.indexOf(it), 1); tstore(); renderTZ();
-    }
-  });
-  depUpd(box);
-}
-
 // ---- подпись пальцем: штрихи [x0, y0, dx, dy, …] в точках холста
 function bindSign(cv) {
   const d = TD(), ctx = cv.getContext('2d');
@@ -757,75 +942,177 @@ function bindSign(cv) {
   cv.onpointerup = cv.onpointercancel = () => { if (!cur) return; cur = null; d.sent = false; tstore(); paint(); $('sgSt').textContent = '✓ ' + tt('ssigned'); };
   new ResizeObserver(fit).observe(cv); fit();
 }
+// ---- ТЗ: заказ → помещения → изделия (каждое — форма ТЗ по схеме программы)
+function nextNum(base, k) { const m = /^(.*?)(\d+)$/.exec(String(base || '')); if (!m) return base || ''; return m[1] + String(+m[2] + k).padStart(m[2].length, '0'); }
+function freeNum() {   // номер для нового заказа: следующий по базе, с учётом своих неотправленных новых ТЗ
+  const nx = (S.ctx && S.ctx.nx) || ''; if (!nx) return '';
+  let k = 0; const mine = TS.list.filter(d => d.isNew && !d.sent && d.order).map(d => d.order);
+  while (mine.includes(nextNum(nx, k))) k++;
+  return nextNum(nx, k);
+}
+function tzBlank() { const d = { id: uid(), isNew: true, order: '', client: '', phone: '', address: '', site: {}, ms: { uid: '', date: '', time: '' }, by: (S.me && S.me.n) || S.measurer || '', date: today(), rooms: [], room: 0, sign: null, signer: '', sent: false }; return d; }
+function tzLoad() {
+  let v = null; try { v = JSON.parse(localStorage.getItem(TKEY2) || 'null'); } catch (e) { }
+  if (v && v.list) return v;
+  let o = null; try { o = JSON.parse(localStorage.getItem(TKEY) || 'null'); } catch (e) { }
+  const list = ((o && o.list) || []).filter(d => (d.items || []).some(i => i.name) || d.client).map(d => {     // ТЗ прежнего вида: изделия по помещениям
+    const n = Object.assign(tzBlank(), d, { id: d.id || uid(), isNew: !d.order, rooms: [] });
+    (d.items || []).forEach(it => { const rn = (it.room || '').trim() || 'Помещение'; let r = n.rooms.find(x => x.name === rn); if (!r) { r = { id: uid(), name: rn, type: rn, items: [] }; n.rooms.push(r); } r.items.push({ name: it.name, qty: it.qty || 1, tz: it.tz || {} }); });
+    delete n.items; return n; });
+  return { list, cur: (list[0] || {}).id };
+}
+const TKEY2 = 'studiobt.tz.v2';
+const TS = tzLoad();
+if (!TS.list.length) { const d = tzBlank(); TS.list.push(d); TS.cur = d.id; }
+const TD = () => TS.list.find(d => d.id === TS.cur) || TS.list[0];
+function tstore() { try { localStorage.setItem(TKEY2, JSON.stringify(TS)); } catch (e) { } }
+const tzItems = d => (d.rooms || []).flatMap(r => r.items.filter(i => (i.name || '').trim()).map(i => Object.assign({ room: r.name }, i)));
+function itemHTML(it, i) {
+  const secs = (TL && TL.schema) || [], r = TD().rooms[TD().room] || {};
+  return '<details class="it pan"' + (it.open ? ' open' : '') + ' data-i="' + i + '"><summary><b>' + esc(it.name || '—') + '</b>' +
+    '<small>' + esc((+it.qty > 1 ? '×' + it.qty + ' · ' : '')) + filledN(it.tz || {}) + '</small></summary>' +
+    '<div class="grid" style="margin-top:10px">' +
+    '<label class="f" style="grid-column:span 2"><span>' + esc(tt('iname')) + '</span>' + inp('ii', it.name, '', dlist(furnFor(r.type || r.name).concat(L_('goods'))), ' data-f="name"') + '</label>' +
+    '<label class="f"><span>' + esc(tt('iqty')) + '</span>' + inp('ii', it.qty || 1, '', '', ' data-f="qty" inputmode="numeric"') + '</label></div>' +
+    (secs.length ? secs.map(([title, rows], si) => '<details class="sec"' + (si < 2 ? ' open' : '') + '><summary>' + esc(title) + '</summary>' +
+      rows.map(rr => rowHTML(rr, it.tz || {})).join('') + '</details>').join('') : '<p class="hint">' + esc(tt('lnone')) + '</p>') +
+    '<p class="hint">' + esc(tt('photosH')) + '</p>' +
+    '<div class="row" style="margin-top:8px"><button class="btn dang idel" type="button">' + esc(tt('idel')) + '</button></div></details>';
+}
+function bindItem(box, it, list) {
+  const save = () => { readItem(box, it); TD().sent = false; tstore(); const s = box.querySelector('summary small'); if (s) s.textContent = (+it.qty > 1 ? '×' + it.qty + ' · ' : '') + filledN(it.tz); box.querySelector('summary b').textContent = it.name || '—'; msg(); };
+  box.addEventListener('input', e => {
+    const el = e.target;
+    if (el.classList.contains('grp')) { const dec = el.parentNode.querySelector('.dec'); dec.setAttribute('list', dlist(CASC(el.dataset.x, el.value.trim()))); }
+    if (el.classList.contains('tb')) { const tech = (TL && TL.tech && TL.tech[el.dataset.at]) || {}; el.parentNode.querySelector('.tm').setAttribute('list', dlist(tech[el.value.trim()] || [])); }
+    if (el.classList.contains('hwt')) el.parentNode.querySelector('.hwb').setAttribute('list', dlist(hwBrands(el.value)));
+    depUpd(box); save();
+  });
+  box.addEventListener('change', () => { depUpd(box); save(); });
+  box.addEventListener('toggle', () => { it.open = box.open; tstore(); });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('hwadd')) { b.previousElementSibling.insertAdjacentHTML('beforeend', hwRowHTML({ t: '', b: '', n: '' })); b.previousElementSibling.lastElementChild.querySelector('input').focus(); }
+    else if (b.classList.contains('hwx')) { b.parentNode.remove(); save(); }
+    else if (b.classList.contains('idel')) {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = tt('idel') + '?'; return; }
+      list.splice(list.indexOf(it), 1); tstore(); renderTZ();
+    }
+  });
+  depUpd(box);
+}
 
 // ---- экран ТЗ
 function renderTZ() {
-  const d = TD(), lv = TL && TL.v ? tt('lfrom') + ' ' + String(TL.v).slice(0, 10).split('-').reverse().join('.') : tt('lnone');
+  const d = TD(), lv = TL && TL.v ? tt('lfrom') + ' ' + String(TL.v).slice(0, 10).split('-').reverse().join('.') : tt('lnone'), cx = S.ctx || {};
+  if (d.isNew && !d.sent && !d.order) d.order = freeNum();
+  if (!d.by && S.me && S.me.n) d.by = S.me.n;
+  if (d.room >= d.rooms.length) d.room = 0;
+  const r = d.rooms[d.room], ms = cx.ms || [];
   $('mainT').innerHTML =
     '<div class="row" style="justify-content:space-between"><h2 style="margin:6px 0 10px">' + esc(tt('tord')) + (d.sent ? ' <small class="ok">· ' + esc(tt('tsentL')) + '</small>' : '') + '</h2>' +
-    '<div class="row"><button class="btn" id="tList">' + esc(tt('tlist')) + '</button><button class="btn" id="tNew">' + esc(tt('tnew')) + '</button></div></div>' +
-    '<div class="pan"><div class="grid">' + fld('t_order', 'order', d.order) + fld('t_client', 'client', d.client) + fld('t_phone', 'phone', d.phone, 'type="tel"') +
-    fld('t_address', 'address', d.address, '', 1) + '<label class="f"><span>' + esc(tt('tby')) + '</span><input id="t_by" value="' + esc(d.by) + '"></label></div>' +
-    '<p class="hint">' + esc(tt('tordH')) + '</p><div class="row" style="margin-top:8px"><button class="btn" id="tFromZ">' + esc(tt('fromZ')) + '</button></div></div>' +
-    '<div class="row" style="justify-content:space-between"><h2>' + esc(tt('items')) + '</h2><button class="btn" id="tAdd">' + esc(tt('iadd')) + '</button></div>' +
-    '<div id="tItems">' + d.items.map(itemHTML).join('') + '</div>' +
+    '<div class="row"><button class="btn" id="tList">' + esc(tt('tlist')) + '</button><button class="btn" id="tNew">' + esc(tx('newOrd')) + '</button></div></div>' +
+    '<div class="pan"><div class="seg" role="group"><button id="tIsNew" class="' + (d.isNew ? 'on' : '') + '">' + esc(tx('newOrd')) + '</button><button id="tIsOld" class="' + (d.isNew ? '' : 'on') + '">' + esc(tx('existOrd')) + '</button></div>' +
+    '<div class="grid" style="margin-top:10px"><label class="f"><span>' + esc(t('order')) + '</span><input id="t_order" value="' + esc(d.order) + '"' + (d.isNew ? '' : ' list="' + dlist((cx.ord || []).map(o => o[0])) + '" placeholder="' + esc(tx('pickOrd')) + '"') + ' autocomplete="off"></label>' +
+    fld('t_client', 'client', d.client) + fld('t_phone', 'phone', d.phone, 'type="tel"') + fld('t_address', 'address', d.address, '', 1) +
+    '<label class="f"><span>' + esc(tt('tby')) + '</span><input id="t_by" value="' + esc(d.by) + '"></label></div>' +
+    (d.isNew ? '<p class="hint">' + esc(cx.last ? tx('lastIn') + ': ' + cx.last + '. ' : '') + esc(tx('numH')) + '</p>' : '') + '</div>' +
+    '<h2>' + esc(tx('obj')) + '</h2><div class="pan" id="tSite">' + siteFields('ts_', d.site) + '</div>' +
+    '<h2>' + esc(tx('msr')) + '</h2><div class="pan"><div class="grid"><label class="f" style="grid-column:span 2"><span>' + esc(tx('msrWho')) + '</span><select id="t_ms"><option value="">' + esc(tx('msrNone')) + '</option>' +
+    ms.map(m => '<option value="' + m[0] + '"' + (String(m[0]) === String(d.ms.uid) ? ' selected' : '') + '>' + esc(m[1]) + '</option>').join('') + '</select></label>' +
+    '<label class="f"><span>' + esc(tx('mdate')) + '</span><input id="t_md" type="date" value="' + esc(d.ms.date) + '"></label><label class="f"><span>' + esc(tx('mtime')) + '</span><input id="t_mt" type="time" value="' + esc(d.ms.time) + '"></label></div>' +
+    '<p class="hint">' + esc(tx('msrH')) + '</p></div>' +
+    '<h2>' + esc(tx('rooms')) + '</h2><div class="tabs" id="tRooms">' + d.rooms.map((x, i) => '<button data-i="' + i + '" class="' + (i === d.room ? 'on' : '') + '">' + esc(x.name) + (x.items.length ? ' · ' + x.items.length : '') + '</button>').join('') +
+    '<button id="tRAdd" class="add">' + esc(tx('addRoom')) + '</button></div>' +
+    (r ? '<div class="pan" style="margin-top:10px"><div class="grid"><label class="f"><span>' + esc(tx('roomName')) + '</span><input id="t_rn" value="' + esc(r.name) + '"></label></div>' +
+      '<div class="row" style="margin-top:8px;justify-content:space-between"><b>' + esc(tx('furn')) + '</b><button class="btn dang sm" id="tRDel">' + esc(tx('delRoom')) + '</button></div>' +
+      '<div id="tItems" style="margin-top:8px">' + r.items.map(itemHTML).join('') + '</div>' +
+      '<div class="row" style="margin-top:6px"><input id="tItIn" list="' + dlist(furnFor(r.type || r.name).concat(L_('goods'))) + '" placeholder="' + esc(tx('itemPh')) + '" style="flex:1 1 180px"><button class="btn" id="tAdd">' + esc(tx('addItem')) + '</button></div></div>'
+      : '<p class="hint">' + esc(tx('tzNoRoom')) + '</p>') +
     '<h2>' + esc(tt('sign')) + '</h2><div class="pan"><p class="hint" style="margin-top:0">' + esc(tt('signH')) + '</p>' +
     '<label class="f"><span>' + esc(tt('signer')) + '</span><input id="t_signer" value="' + esc(d.signer || d.client || '') + '"></label>' +
     '<canvas id="sg" class="sgc"></canvas><div class="row"><span id="sgSt" class="hint" style="flex:1;margin:0">' + (d.sign && d.sign.s.length ? '✓ ' + esc(tt('ssigned')) : '') + '</span>' +
     '<button class="btn" id="sgClr">' + esc(tt('sclear')) + '</button></div></div>' +
     '<p class="hint">' + esc(tt('lists')) + ': ' + esc(lv) + ' · <a href="#" id="tLupd">' + esc(tt('lupd')) + '</a></p>';
-  ['order', 'client', 'phone', 'address', 'by'].forEach(k => $('t_' + k).oninput = e => { d[k] = e.target.value; d.sent = false; if (k === 'by') S.measurer = d.by; tstore(); });
+  const ch = () => { d.sent = false; tstore(); msg(); };
+  ['client', 'phone', 'address', 'by'].forEach(k => $('t_' + k).oninput = e => { d[k] = e.target.value; ch(); });
+  $('t_order').oninput = e => {
+    d.order = e.target.value.trim(); ch();
+    if (!d.isNew) { const o = (cx.ord || []).find(x => x[0].toLowerCase() === d.order.toLowerCase()); if (o) { d.client = d.client || o[1]; d.phone = d.phone || o[2]; d.address = d.address || o[3]; ['client', 'phone', 'address'].forEach(k => $('t_' + k).value = d[k]); tstore(); } }
+  };
+  $('tIsNew').onclick = () => { if (d.isNew) return; d.isNew = true; d.order = ''; ch(); renderTZ(); };
+  $('tIsOld').onclick = () => { if (!d.isNew) return; d.isNew = false; d.order = ''; ch(); renderTZ(); $('t_order').focus(); };
+  bindSite($('tSite'), d.site, ch);
+  $('t_ms').onchange = e => { d.ms.uid = e.target.value; ch(); };
+  $('t_md').onchange = e => { d.ms.date = e.target.value; ch(); }; $('t_mt').onchange = e => { d.ms.time = e.target.value; ch(); };
   $('t_signer').oninput = e => { d.signer = e.target.value; tstore(); };
-  $('mainT').querySelectorAll('details.it').forEach(box => bindItem(box, d.items[+box.dataset.i]));
-  $('tAdd').onclick = () => { d.items.push({ name: '', room: '', qty: 1, tz: {}, open: true }); tstore(); renderTZ(); const l = $('tItems').lastElementChild; if (l) { l.scrollIntoView({ block: 'start' }); l.querySelector('.ii').focus(); } };
+  $('tRooms').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { d.room = +b.dataset.i; tstore(); renderTZ(); });
+  $('tRAdd').onclick = () => tzRoomDlg(d);
+  if (r) {
+    $('t_rn').oninput = e => { r.name = e.target.value; ch(); const b = $('tRooms').children[d.room]; if (b) b.textContent = r.name; };
+    $('tRDel').onclick = e => { const b = e.target; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = tx('delRoom') + '?'; return; } d.rooms.splice(d.room, 1); d.room = 0; ch(); renderTZ(); };
+    $('tItems').querySelectorAll('details.it').forEach(box => bindItem(box, r.items[+box.dataset.i], r.items));
+    const add = () => { const v = $('tItIn').value.trim(); if (!v) { $('tItIn').focus(); return; } r.items.forEach(x => x.open = false); r.items.push({ name: v, qty: 1, tz: {}, open: true }); ch(); renderTZ(); const l = $('tItems').lastElementChild; if (l) l.scrollIntoView({ block: 'start' }); };
+    $('tAdd').onclick = add; $('tItIn').onkeydown = e => { if (e.key === 'Enter') add(); };
+  }
   $('tNew').onclick = () => { const n = tzBlank(); TS.list.unshift(n); TS.cur = n.id; tstore(); renderTZ(); window.scrollTo(0, 0); };
   $('tList').onclick = tzListDlg;
-  $('tFromZ').onclick = () => fromMeasure(d);
   $('sgClr').onclick = () => { d.sign = null; tstore(); renderTZ(); };
   $('tLupd').onclick = e => { e.preventDefault(); loadLists(true); };
   bindSign($('sg'));
+  tstore(); msg();
 }
-function fromMeasure(d) {
-  const m = M(); ['order', 'client', 'phone', 'address'].forEach(k => { if (!d[k] && m[k]) d[k] = m[k]; });
-  if (!d.by) d.by = m.measurer || S.measurer || '';
-  const names = [];
-  (m.walls || []).forEach(w => (w.items || []).forEach(it => {
-    const T = TY[it.type]; if (!T || T.k !== 'f') return;
-    const n = /^k_/.test(it.type) || /кух/i.test(T.grp || '') ? 'Кухня' : T.ru;
-    if (!names.includes(n)) names.push(n);
-  }));
-  if (!names.length && m.product) names.push(m.product);
-  names.forEach(n => { if (!d.items.some(x => (x.name || '').toLowerCase() === n.toLowerCase())) d.items.push({ name: n, room: m.room || '', qty: 1, tz: {} }); });
-  tstore(); renderTZ();
+function tzRoomDlg(d) {
+  const list = roomsFor(d.site && d.site.obj);
+  openDlg('<h3 style="margin-top:0">' + esc(tx('pickRoom')) + '</h3><div class="types">' + list.map(x => '<button data-r="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' +
+    '<label class="f" style="margin-top:12px"><span>' + esc(tx('roomOther')) + '</span><input id="dRoom"></label>' +
+    '<div class="row" style="margin-top:10px"><button class="btn pri" id="dOk">' + esc(t('done')) + '</button><button class="btn" id="dX">' + esc(t('cancel')) + '</button></div>');
+  const add = (name, type) => {
+    name = String(name || '').trim(); if (!name) return;
+    let nm = name, k = 2; while (d.rooms.some(r => r.name.toLowerCase() === nm.toLowerCase())) nm = name + ' ' + k++;
+    d.rooms.push({ id: uid(), name: nm, type: type || name, items: [] }); d.room = d.rooms.length - 1; d.sent = false; tstore(); closeDlg(); renderTZ();
+    $('tItIn') && $('tItIn').scrollIntoView({ block: 'center' });
+  };
+  $('dlgBox').querySelectorAll('[data-r]').forEach(b => b.onclick = () => add(b.dataset.r, b.dataset.r));
+  $('dOk').onclick = () => add($('dRoom').value); $('dX').onclick = closeDlg;
 }
 function tzListDlg() {
   openDlg('<h3 style="margin-top:0">' + esc(tt('tlist')) + '</h3><ul class="list">' + TS.list.map(d => '<li class="' + (d.id === TS.cur ? 'on' : '') + '"><span class="t">' +
-    esc((d.order ? '№ ' + d.order + ' · ' : '') + (d.client || '—')) + '<br><small style="color:var(--mu)">' + esc([d.items.map(i => i.name).filter(Boolean).join(', '), d.date, d.sent ? tt('tsentL') : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+    esc((d.order ? '№ ' + d.order + ' · ' : '') + (d.client || '—')) + '<br><small class="mu">' + esc([d.rooms.map(r => r.name).join(', '), fdate(d.date), d.sent ? tt('tsentL') : ''].filter(Boolean).join(' · ')) + '</small></span>' +
     '<button class="btn" data-o="' + d.id + '">' + esc(t('open')) + '</button><button class="btn dang" data-d="' + d.id + '">✕</button></li>').join('') +
     '</ul><div class="row" style="margin-top:10px"><button class="btn" id="dX">' + esc(t('close')) + '</button></div>');
   $('dX').onclick = closeDlg;
-  $('dlgBox').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { TS.cur = b.dataset.o; tstore(); closeDlg(); renderTZ(); });
+  $('dlgBox').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { TS.cur = b.dataset.o; tstore(); closeDlg(); renderTZ(); window.scrollTo(0, 0); });
   $('dlgBox').querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = tt('tdel'); return; }
     TS.list = TS.list.filter(d => d.id !== b.dataset.d); if (!TS.list.length) TS.list.push(tzBlank()); if (!TS.list.find(d => d.id === TS.cur)) TS.cur = TS.list[0].id; tstore(); tzListDlg(); renderTZ();
   });
 }
 function tzPayload() {
-  const d = TD(), items = d.items.filter(i => (i.name || '').trim()).map(i => {
+  const d = TD(), items = tzItems(d).map(i => {
     const tz = Object.assign({}, i.tz || {}); if (tz.hw) { tz.hw = tz.hw.filter(x => x.b || x.n); if (!tz.hw.length) delete tz.hw; }
-    const o = { name: i.name.trim(), tz }; if (i.room) o.room = i.room; if (+i.qty > 1) o.qty = +i.qty; return o; });
-  const p = { kind: 'tz', v: 1, items };
+    const o = { name: i.name.trim(), room: i.room, tz }; if (+i.qty > 1) o.qty = +i.qty; return o; });
+  const p = { kind: 'tz', v: 2, items, rooms: d.rooms.map(r => ({ name: r.name, type: r.type || r.name })) };
+  if (d.isNew) p.new = 1;
   ['order', 'client', 'phone', 'address', 'by', 'date'].forEach(k => { if ((d[k] || '').trim()) p[k] = d[k].trim(); });
+  if (Object.keys(d.site || {}).length) p.site = d.site;
+  if (d.ms && d.ms.uid) p.measure = { uid: +d.ms.uid, date: d.ms.date || '', time: d.ms.time || '' };
   if (d.sign && d.sign.s.length) { p.sign = d.sign; p.signer = (d.signer || d.client || '').trim(); }
   return p;
 }
-function tzReady() { const p = tzPayload(); if (!p.items.length || !(p.order || p.client || p.phone)) { msg(tt('tneed'), 1); return null; } return p; }
+function tzReady() {
+  const p = tzPayload();
+  if (!p.order && !p.new) { msg(tx('tzNoNum'), 1); $('t_order') && $('t_order').focus(); return null; }
+  if (p.new && !(p.client && p.phone)) { msg(tx('tzNoCli'), 1); $(!p.client ? 't_client' : 't_phone').focus(); return null; }
+  if (!p.items.length) { msg(tx('tzNoRoom'), 1); return null; }
+  return p;
+}
 async function tzSend() {
   const p = tzReady(); if (!p) return;
   const z = await pack(JSON.stringify(p));
   if (!z) { msg(tt('tbig'), 1); return; }
   TD().sent = true; tstore();
-  try { TG.sendData(z); } catch (e) { TD().sent = false; tstore(); msg(t('tgonly'), 1); }
+  try { sendTG(z); } catch (e) { TD().sent = false; tstore(); msg(t('tgonly'), 1); }
 }
 async function tzCopy() {
   const p = tzReady(); if (!p) return;
@@ -837,28 +1124,51 @@ async function tzSaveFile() {
   const p = tzReady(); if (!p) return;
   try { await saveFile('ТЗ ' + (p.order || p.client || '') + ' ' + today() + '.json', JSON.stringify(p, null, 1)); msg(t('saved')); } catch (e) { msg(t('nosave'), 1); }
 }
+
+// ---- режимы по роли: замерщик — «Замер», менеджер — «ТЗ», руководитель — оба
 function setMode(m) {
+  const r = ROLE();
+  if (m === 'z' && !r.includes('z')) m = 't'; if (m === 't' && !r.includes('m')) m = 'z';
   MODE = m; try { sessionStorage.setItem('studiobt.mode', m); } catch (e) { }
   $('mZ').classList.toggle('on', m === 'z'); $('mT').classList.toggle('on', m === 't');
   $('mainZ').hidden = m !== 'z'; $('mainT').hidden = m !== 't';
   $('ttl').textContent = m === 't' ? tt('tttl') : t('ttl');
-  $('bSend').textContent = m === 't' ? tt('tsend') : t('send');
-  if (m === 't') { renderTZ(); if (!TL) loadLists(); }
+  $('bSend').textContent = m === 't' ? tt('tsend') : tx('sendZ');
+  if (m === 't') { renderTZ(); if (!TL) loadLists(); } else renderJob();
   msg();
 }
 $('mZ').onclick = () => setMode('z'); $('mT').onclick = () => setMode('t');
-{ const ob = $('bSend').onclick, oc = $('bCopy').onclick, os = $('bSave').onclick;
-  $('bSend').onclick = e => MODE === 't' ? tzSend() : ob(e);
-  $('bCopy').onclick = e => MODE === 't' ? tzCopy() : oc(e);
-  $('bSave').onclick = e => MODE === 't' ? tzSaveFile() : os(e); }
-{ const oa = all; all = function () { oa(); $('mZ').textContent = tt('mz'); $('mT').textContent = tt('mt'); if (MODE === 't') { $('ttl').textContent = tt('tttl'); $('bSend').textContent = tt('tsend'); renderTZ(); } }; }
+$('bSend').onclick = () => MODE === 't' ? tzSend() : zSend();
+$('bCopy').onclick = () => MODE === 't' ? tzCopy() : zCopy();
+$('bSave').onclick = () => MODE === 't' ? tzSaveFile() : zSave();
+$('bJobs').onclick = jobsDlg;
+function langBtns() { LANGS.forEach(c => $('l' + c).classList.toggle('on', (S.lang || 'ru') === c)); document.documentElement.lang = S.lang || 'ru'; }
+function lang(l) { S.lang = l; store(); langBtns(); all(); }
+LANGS.forEach(c => $('l' + c).onclick = () => lang(c));
+function all() {
+  const r = ROLE();
+  $('noAcc').hidden = !!r; $('app').hidden = !r; $('bar').hidden = !r;
+  $('noAcc').innerHTML = '<h2>' + esc(tx('noacc')) + '</h2><p class="hint" style="font-size:15px">' + esc(tx('noaccH')) + '</p>';
+  if (!r) { $('ttl').textContent = t('ttl'); return; }
+  $('nav').hidden = r !== 'zm';
+  $('mZ').textContent = tt('mz'); $('mT').textContent = tt('mt');
+  $('hPlan').textContent = t('plan'); $('hWalls').textContent = t('walls'); $('hWallsH').textContent = t('wallsH'); $('hNote').textContent = t('notes');
+  $('bSave').textContent = t('save'); $('bCopy').textContent = t('copy'); $('hStore').textContent = t('store');
+  $('bCopy').hidden = IN_TG; $('bSend').hidden = !IN_TG; $('bSave').classList.toggle('pri', !IN_TG);
+  setMode(MODE);
+}
+var MODE = 'z';
+window.SBT = { J, R, zamerPayload, tzPayload, TD, get S() { return S; } };   // для проверки
+window.addEventListener('hashchange', () => { if (/tg=/.test(location.hash)) location.reload(); });
+(async () => {
+  const d = await readHash();
+  if (d) { mergeBot(d); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } }
+  try { MODE = sessionStorage.getItem('studiobt.mode') || (ROLE() === 'm' ? 't' : 'z'); } catch (e) { MODE = ROLE() === 'm' ? 't' : 'z'; }
+  if (IN_TG) { try { TG.ready(); TG.expand(); } catch (e) { } }
+  langBtns(); all(); loadCat(); loadLists();
+  try { DL = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { DL = null; }
+})();
 
-langBtns();
-all();
-loadCat();
-loadLists();
-try { if (sessionStorage.getItem('studiobt.mode') === 't') setMode('t'); } catch (e) { }
-(async () => { try { DL = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { DL = null; } })();
 }
 </script>
 </body>
