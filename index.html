@@ -81,6 +81,21 @@ svg text{font-family:"Golos Text",system-ui,sans-serif}
 header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:400px){header{gap:8px}.tg button{padding:8px 9px}}
 @media(max-width:350px){header h1{visibility:hidden}}
+.mode{display:flex;gap:0;max-width:1240px;margin:0 auto;padding:10px max(16px,4vw) 0}
+.mode button{flex:1;font:inherit;font-size:16px;font-weight:500;border:1px solid var(--ln);background:var(--bg);color:var(--ink);padding:10px;min-height:46px;cursor:pointer}
+.mode button:first-child{border-radius:10px 0 0 10px}.mode button:last-child{border-radius:0 10px 10px 0;border-left:0}
+.mode button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.it{margin-bottom:10px}details.it>summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;font-size:17px;list-style:none}
+details.it>summary::before{content:'▸';color:var(--mu)}details.it[open]>summary::before{content:'▾'}
+details.it>summary small{color:var(--mu);font-size:13px}
+details.sec{border-top:1px solid var(--ln);margin-top:12px;padding-top:8px}details.sec>summary{cursor:pointer;font-weight:600;font-size:15px;padding:6px 0}
+.tr{display:flex;flex-direction:column;gap:4px;margin:8px 0}.tr[hidden]{display:none}.tl{font-size:14px;color:var(--mu)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+.wh{gap:2px 14px}.wh .chk{min-height:36px}
+.hwr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
+@media(max-width:560px){.hwr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.hwr .hwn{grid-column:1/3}.g2{grid-template-columns:minmax(0,1fr)}}
+.sgc{display:block;width:100%;height:170px;background:var(--bg);border:1px dashed var(--ln);border-radius:10px;margin:10px 0;touch-action:none}
+.ok{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -89,7 +104,9 @@ header h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   <h1 id="ttl">Замер</h1>
   <div class="tg" role="group" aria-label="Язык"><button id="lru" class="on">RU</button><button id="luz">UZ</button><button id="laz">AZ</button><button id="len">EN</button></div>
 </header>
-<main>
+<nav class="mode"><button id="mZ" class="on">📐 Замер</button><button id="mT">📝 ТЗ</button></nav>
+<main id="mainT" hidden></main>
+<main id="mainZ">
   <div class="row" style="justify-content:space-between">
     <h2 id="hOrd" style="margin:6px 0 10px">Заказ</h2>
     <div class="row"><button class="btn" id="bList">Замеры</button><button class="btn" id="bNew">+ Новый</button></div>
@@ -489,7 +506,9 @@ const fname = m => ('Замер ' + [m.order, m.product, m.date].filter(Boolean)
 function msg(text, bad) {
   const m = M(); const el = $('msg');
   if (text) { el.textContent = text; el.style.color = bad ? 'var(--ac)' : 'var(--ok)'; return; }
-  el.style.color = ''; el.textContent = (!m.order || !m.product) ? t('needord') : fname(m);
+  el.style.color = '';
+  if (MODE === 't') { const d = TD(), n = d.items.filter(i => i.name).length; el.textContent = (d.order ? '№ ' + d.order + ' · ' : '') + (d.client || '') + (n ? ' · ' + tt('items').toLowerCase() + ': ' + n : ''); return; }
+  el.textContent = (!m.order || !m.product) ? t('needord') : fname(m);
 }
 function ready() { const m = M(); if (!m.order || !m.product) { msg(t('needord'), 1); $(!m.order ? 'o_order' : 'o_product').focus(); return false; } return true; }
 let DL = null;
@@ -561,9 +580,284 @@ function all() {
   $('bSave').textContent = t('save'); $('bSend').textContent = t('send'); $('bCopy').textContent = t('copy'); $('hStore').textContent = t('store');
   renderOrd(); renderWalls(); draw(); msg();
 }
+
+// ================================================================ ТЗ (вкладка «ТЗ»)
+// Форма ТЗ та же, что в программе «Studio BT. Управление предприятием»: схема и списки приходят из tz.json
+// (программа выкладывает его кнопкой «Отправить списки на телефоны»). Без интернета — последние загруженные.
+const LT = {
+  mz: ['📐 Замер', '📐 O‘lchov', '📐 Ölçü', '📐 Measure'], mt: ['📝 ТЗ', '📝 TT', '📝 TT', '📝 Brief'],
+  tttl: ['ТЗ', 'Texnik topshiriq', 'Texniki tapşırıq', 'Brief'],
+  tlist: ['Все ТЗ', 'Barcha TT', 'Bütün TT', 'All briefs'], tnew: ['+ Новое ТЗ', '+ Yangi TT', '+ Yeni TT', '+ New brief'],
+  tord: ['Заказ', 'Buyurtma', 'Sifariş', 'Order'], tby: ['Заполнил (менеджер / замерщик)', 'To‘ldirdi', 'Doldurdu', 'Filled by'],
+  tordH: ['Номер заказа — если заказ уже есть в программе. Нет номера — впишите клиента, заказ создастся сам.',
+    'Buyurtma raqami — agar dasturda bor bo‘lsa. Raqam yo‘q bo‘lsa — mijozni yozing, buyurtma o‘zi yaratiladi.',
+    'Sifariş nömrəsi — proqramda varsa. Nömrə yoxdursa — müştərini yazın, sifariş özü yaradılacaq.',
+    'Order number if it already exists. No number — enter the client and an order will be created.'],
+  fromZ: ['Взять из замера', 'O‘lchovdan olish', 'Ölçüdən götür', 'Take from measure'],
+  items: ['Изделия', 'Buyumlar', 'Məmulatlar', 'Items'], iadd: ['+ Изделие', '+ Buyum', '+ Məmulat', '+ Item'],
+  iname: ['Изделие', 'Buyum', 'Məmulat', 'Item'], iroom: ['Помещение', 'Xona', 'Otaq', 'Room'], iqty: ['Кол-во', 'Soni', 'Say', 'Qty'],
+  idel: ['Удалить изделие', 'Buyumni o‘chirish', 'Məmulatı sil', 'Delete item'],
+  hwadd: ['+ Ещё пожелание', '+ Yana istak', '+ Daha bir istək', '+ One more wish'],
+  hwT: ['Что хочет клиент', 'Mijoz nimani xohlaydi', 'Müştəri nə istəyir', 'What the client wants'],
+  hwB: ['Производитель', 'Ishlab chiqaruvchi', 'İstehsalçı', 'Manufacturer'], hwN: ['Примечание', 'Izoh', 'Qeyd', 'Note'],
+  grp: ['группа / толщина', 'guruh / qalinlik', 'qrup / qalınlıq', 'group / thickness'], dec: ['декор', 'dekor', 'dekor', 'decor'],
+  wn: ['уточнение: например, 2 двери у холодильника', 'aniqlik: masalan, muzlatgich yonidagi 2 eshik', 'dəqiqləşdirmə', 'details'],
+  brand: ['бренд', 'brend', 'brend', 'brand'], model: ['модель', 'model', 'model', 'model'],
+  sign: ['Согласование с клиентом', 'Mijoz bilan kelishish', 'Müştəri ilə razılaşma', 'Client approval'],
+  signH: ['Клиент проверяет ТЗ и расписывается пальцем. Подпись попадёт в документ «ТЗ, согласованное с клиентом».',
+    'Mijoz TTni tekshirib, barmog‘i bilan imzo qo‘yadi.', 'Müştəri TT-ni yoxlayıb barmağı ilə imza atır.', 'The client checks the brief and signs with a finger.'],
+  signer: ['Ф.И.О. клиента', 'Mijozning F.I.Sh.', 'Müştərinin A.S.A.', 'Client name'], sclear: ['Очистить', 'Tozalash', 'Təmizlə', 'Clear'],
+  ssigned: ['подписано', 'imzolangan', 'imzalanıb', 'signed'],
+  tsend: ['Отправить ТЗ в бот', 'TTni botga yuborish', 'TT-ni bota göndər', 'Send brief to bot'],
+  tneed: ['Добавьте хотя бы одно изделие и укажите заказ или клиента', 'Kamida bitta buyum qo‘shing va buyurtma yoki mijozni kiriting', 'Ən azı bir məmulat əlavə edin', 'Add an item and the order or client'],
+  tbig: ['ТЗ не помещается в кнопку — нажмите «Копировать» и вставьте текст в чат с ботом', 'TT tugmaga sig‘maydi — «Nusxa olish»ni bosing', 'TT düyməyə sığmır — «Kopyala»', 'Too big — press Copy and paste to the bot'],
+  tsent: ['ТЗ отправлено. Фото «хочу вот так» пришлите боту — он подскажет.', 'TT yuborildi. Rasmlarni botga yuboring.', 'TT göndərildi. Şəkilləri bota göndərin.', 'Sent. Send photos to the bot.'],
+  lists: ['Списки', 'Ro‘yxatlar', 'Siyahılar', 'Lists'], lnone: ['списки ещё не загружены — нужен интернет', 'ro‘yxatlar yuklanmagan — internet kerak', 'siyahılar yüklənməyib', 'lists not loaded — need internet'],
+  lfrom: ['от', 'sanasi', 'tarixi', 'from'], lupd: ['Обновить', 'Yangilash', 'Yenilə', 'Update'],
+  photosH: ['Фото «хочу вот так» (Instagram, Pinterest) пришлите боту после отправки ТЗ — бот прикрепит их к изделию.',
+    'Rasmlarni TT yuborilgandan keyin botga yuboring.', 'Şəkilləri TT göndərildikdən sonra bota göndərin.', 'Send inspiration photos to the bot after sending.'],
+  tdel: ['Удалить ТЗ?', 'TT o‘chirilsinmi?', 'TT silinsin?', 'Delete brief?'], tsentL: ['отправлено', 'yuborilgan', 'göndərilib', 'sent'],
+  empty: ['пусто', 'bo‘sh', 'boş', 'empty']
+};
+const tt = k => (LT[k] || [k])[LI()] || (LT[k] || [k])[0];
+const TKEY = 'studiobt.tz.v1', LKEY = 'studiobt.tz.lists';
+var MODE = 'z', TL = null;
+try { TL = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { TL = null; }
+function tzBlank() { return { id: uid(), order: '', client: '', phone: '', address: '', by: S.measurer || '', date: today(), items: [], sign: null, signer: '', sent: false }; }
+function tzLoad() { try { const v = JSON.parse(localStorage.getItem(TKEY) || 'null'); if (v && v.list) return v; } catch (e) { } const d = tzBlank(); return { list: [d], cur: d.id }; }
+const TS = tzLoad();
+const TD = () => TS.list.find(d => d.id === TS.cur) || TS.list[0];
+function tstore() { try { localStorage.setItem(TKEY, JSON.stringify(TS)); } catch (e) { } }
+function loadLists(force) {
+  fetch('tz.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(r.status)).then(j => {
+    if (!j || !j.schema) return;
+    const fresh = !TL || TL.v !== j.v; TL = j;
+    try { localStorage.setItem(LKEY, JSON.stringify(j)); } catch (e) { }
+    if (fresh || force) { if (MODE === 't') renderTZ(); }
+  }).catch(() => { if (force) msg(tt('lnone'), 1); });
+}
+const dlist = (() => { let n = 0; const cache = {}; return vals => {
+  const key = (vals || []).join('\u0001'); if (cache[key]) return cache[key];
+  const id = 'tdl' + (++n), dl = document.createElement('datalist'); dl.id = id;
+  dl.innerHTML = (vals || []).slice(0, 900).map(v => '<option value="' + esc(v) + '">').join(''); document.body.appendChild(dl); cache[key] = id; return id; }; })();
+const L_ = k => (TL && TL.lists && TL.lists[k]) || [];
+const CASC = (x, g) => (TL && TL.casc && TL.casc[x] && TL.casc[x][g]) || [];
+function inp(cls, val, ph, list, extra) { return '<input class="' + cls + '" value="' + esc(val || '') + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (list ? ' list="' + list + '"' : '') + (extra || '') + '>'; }
+
+// ---- поля изделия по схеме
+function rowHTML(r, tz) {
+  const [ty, k, lbl] = r, g = s => tz[k + s] || '';
+  let h = '';
+  if (ty === 'dims') h = '<div class="l3">' + inp('tf', g('_w'), 'Ш', '', ' data-k="' + k + '_w" inputmode="numeric"') + inp('tf', g('_h'), 'В', '', ' data-k="' + k + '_h" inputmode="numeric"') + inp('tf', g('_d'), 'Г', '', ' data-k="' + k + '_d" inputmode="numeric"') + '</div>';
+  else if (ty === 'select') h = inp('tf', tz[k], '', dlist(L_(r[3])), ' data-k="' + k + '"');
+  else if (ty === 'area') h = '<textarea class="tf" data-k="' + k + '">' + esc(tz[k] || '') + '</textarea>';
+  else if (ty === 'mat' || ty === 'casc') {
+    const x = ty === 'mat' ? 'pl' : r[4];
+    h = '<div class="g2">' + inp('tf grp', g('_g'), tt('grp'), dlist(L_(r[3])), ' data-k="' + k + '_g" data-x="' + x + '"') +
+      inp('tf dec', g('_d'), tt('dec'), dlist(CASC(x, g('_g'))), ' data-k="' + k + '_d"') + '</div>';
+  } else if (ty === 'where') {
+    const sel = (tz[k] || '').split(', ').filter(Boolean), W = (TL && TL.where) || ['Нижний ярус', 'Средний ярус', 'Верхний ярус', 'Антресоли'];
+    h = '<div class="row wh">' + W.map(w => '<label class="chk"><input type="checkbox" class="tw" data-k="' + k + '" value="' + esc(w) + '"' + (sel.includes(w) ? ' checked' : '') + '>' + esc(w) + '</label>').join('') + '</div>' +
+      inp('tf', tz[k + '_n'], tt('wn'), '', ' data-k="' + k + '_n"');
+  } else if (ty === 'tech') {
+    const tech = (TL && TL.tech && TL.tech[r[4]]) || {};
+    h = '<div class="g2">' + inp('tf tb', g('_b'), tt('brand'), dlist(L_(r[3]).length ? L_(r[3]) : Object.keys(tech)), ' data-k="' + k + '_b" data-at="' + esc(r[4] || '') + '"') +
+      inp('tf tm', g('_m'), tt('model'), dlist(tech[g('_b')] || []), ' data-k="' + k + '_m"') + '</div>';
+  } else if (ty === 'fit') {
+    h = '<div class="g2">' + inp('tf', g('_b'), tt('brand'), '', ' data-k="' + k + '_b"') + inp('tf', g('_m'), tt('model'), '', ' data-k="' + k + '_m"') + '</div>';
+  } else if (ty === 'hw') {
+    const rows = (tz.hw && tz.hw.length) ? tz.hw : ((TL && TL.hw) || []).slice(0, 6).map(x => ({ t: x.t, b: '', n: '' }));
+    h = '<div class="hwl">' + rows.map(hwRowHTML).join('') + '</div><button class="btn hwadd" type="button">' + esc(tt('hwadd')) + '</button>';
+    return '<div class="tr tr-hw">' + h + '</div>';
+  } else h = inp('tf', tz[k], '', '', ' data-k="' + k + '"');
+  const dep = ty === 'where' ? ' data-dep="' + esc(r[4] || '') + '"' : '';
+  return '<div class="tr"' + dep + '><span class="tl">' + esc(lbl) + '</span>' + h + '</div>';
+}
+function hwTypes() { return ((TL && TL.hw) || []).map(x => x.t); }
+function hwBrands(tp) { const x = ((TL && TL.hw) || []).find(h => h.t.toLowerCase() === String(tp || '').trim().toLowerCase()); return x ? x.b : [...new Set(((TL && TL.hw) || []).flatMap(h => h.b))].sort(); }
+function hwRowHTML(x) {
+  return '<div class="hwr">' + inp('hwt', x.t, tt('hwT'), dlist(hwTypes())) + inp('hwb', x.b, tt('hwB'), dlist(hwBrands(x.t))) +
+    inp('hwn', x.n, tt('hwN')) + '<button class="btn dang hwx" type="button" aria-label="✕">✕</button></div>';
+}
+function filledN(tz) { return Object.keys(tz).filter(k => k !== 'hw' && String(tz[k] || '').trim()).length + ((tz.hw || []).filter(x => x.b || x.n).length); }
+function itemHTML(it, i) {
+  const secs = (TL && TL.schema) || [];
+  return '<details class="it pan"' + (it.open ? ' open' : '') + ' data-i="' + i + '"><summary><b>' + esc(it.name || '—') + '</b>' +
+    '<small>' + esc([it.room, (+it.qty > 1 ? it.qty + ' ' : '')].filter(Boolean).join(' · ')) + ' · ' + filledN(it.tz || {}) + '</small></summary>' +
+    '<div class="grid" style="margin-top:10px">' +
+    '<label class="f"><span>' + esc(tt('iname')) + '</span>' + inp('ii', it.name, '', dlist(L_('goods')), ' data-f="name"') + '</label>' +
+    '<label class="f"><span>' + esc(tt('iroom')) + '</span>' + inp('ii', it.room, '', dlist(L_('rooms')), ' data-f="room"') + '</label>' +
+    '<label class="f"><span>' + esc(tt('iqty')) + '</span>' + inp('ii', it.qty || 1, '', '', ' data-f="qty" inputmode="numeric"') + '</label></div>' +
+    (secs.length ? secs.map(([title, rows], si) => '<details class="sec"' + (si < 2 ? ' open' : '') + '><summary>' + esc(title) + '</summary>' +
+      rows.map(r => rowHTML(r, it.tz || {})).join('') + '</details>').join('') : '<p class="hint">' + esc(tt('lnone')) + '</p>') +
+    '<p class="hint">' + esc(tt('photosH')) + '</p>' +
+    '<div class="row" style="margin-top:8px"><button class="btn dang idel" type="button">' + esc(tt('idel')) + '</button></div></details>';
+}
+
+// ---- чтение формы изделия в объект
+function readItem(box, it) {
+  const tz = {};
+  box.querySelectorAll('.tf').forEach(e => { const v = e.value.trim(); if (v) tz[e.dataset.k] = v; });
+  const wh = {}; box.querySelectorAll('.tw').forEach(e => { if (e.checked) (wh[e.dataset.k] = wh[e.dataset.k] || []).push(e.value); });
+  Object.keys(wh).forEach(k => tz[k] = wh[k].join(', '));
+  const hw = []; box.querySelectorAll('.hwr').forEach(r => { const x = { t: r.querySelector('.hwt').value.trim(), b: r.querySelector('.hwb').value.trim(), n: r.querySelector('.hwn').value.trim() }; if (x.t || x.b || x.n) hw.push(x); });
+  if (hw.length) tz.hw = hw;
+  it.tz = tz;
+  box.querySelectorAll('.ii').forEach(e => it[e.dataset.f] = e.value.trim());
+}
+function depUpd(box) {
+  box.querySelectorAll('.tr[data-dep]').forEach(r => {
+    const d = r.dataset.dep, on = [...box.querySelectorAll('[data-k="' + d + '_g"],[data-k="' + d + '_d"],[data-k="' + d + '"]')].some(e => e.value.trim()) || r.querySelector('.tw:checked');
+    r.hidden = !on;
+  });
+}
+function bindItem(box, it) {
+  const save = () => { readItem(box, it); delete TD().sent; TD().sent = false; tstore(); const s = box.querySelector('summary small'); if (s) s.textContent = [it.room, (+it.qty > 1 ? it.qty : '')].filter(Boolean).join(' · ') + ' · ' + filledN(it.tz); box.querySelector('summary b').textContent = it.name || '—'; };
+  box.addEventListener('input', e => {
+    const el = e.target;
+    if (el.classList.contains('grp')) { const dec = el.parentNode.querySelector('.dec'); dec.setAttribute('list', dlist(CASC(el.dataset.x, el.value.trim()))); }
+    if (el.classList.contains('tb')) { const tech = (TL && TL.tech && TL.tech[el.dataset.at]) || {}; el.parentNode.querySelector('.tm').setAttribute('list', dlist(tech[el.value.trim()] || [])); }
+    if (el.classList.contains('hwt')) el.parentNode.querySelector('.hwb').setAttribute('list', dlist(hwBrands(el.value)));
+    depUpd(box); save();
+  });
+  box.addEventListener('change', () => { depUpd(box); save(); });
+  box.addEventListener('toggle', () => { it.open = box.open; tstore(); });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('hwadd')) { b.previousElementSibling.insertAdjacentHTML('beforeend', hwRowHTML({ t: '', b: '', n: '' })); b.previousElementSibling.lastElementChild.querySelector('input').focus(); }
+    else if (b.classList.contains('hwx')) { b.parentNode.remove(); save(); }
+    else if (b.classList.contains('idel')) {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = tt('idel') + '?'; return; }
+      const d = TD(); d.items.splice(d.items.indexOf(it), 1); tstore(); renderTZ();
+    }
+  });
+  depUpd(box);
+}
+
+// ---- подпись пальцем: штрихи [x0, y0, dx, dy, …] в точках холста
+function bindSign(cv) {
+  const d = TD(), ctx = cv.getContext('2d');
+  const fit = () => { const r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1; cv.width = r.width * k; cv.height = r.height * k; ctx.setTransform(k, 0, 0, k, 0, 0); paint(); };
+  function paint() {
+    const r = cv.getBoundingClientRect(); ctx.clearRect(0, 0, r.width, r.height);
+    ctx.strokeStyle = getComputedStyle(document.body).color; ctx.lineWidth = 2.4; ctx.lineCap = ctx.lineJoin = 'round';
+    const sg = d.sign; if (!sg) return;
+    const sx = r.width / sg.w, sy = r.height / sg.h, s = Math.min(sx, sy);
+    sg.s.forEach(st => { let x = st[0], y = st[1]; ctx.beginPath(); ctx.moveTo(x * s, y * s); for (let i = 2; i < st.length; i += 2) { x += st[i]; y += st[i + 1]; ctx.lineTo(x * s, y * s); } if (st.length === 2) ctx.lineTo(x * s + .5, y * s + .5); ctx.stroke(); });
+  }
+  let cur = null, lx = 0, ly = 0;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [Math.round(e.clientX - r.left), Math.round(e.clientY - r.top)]; };
+  cv.onpointerdown = e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    const r = cv.getBoundingClientRect();
+    if (!d.sign || d.sign.w !== Math.round(r.width)) d.sign = { w: Math.round(r.width), h: Math.round(r.height), s: [] };
+    const [x, y] = pt(e); cur = [x, y]; lx = x; ly = y; d.sign.s.push(cur);
+  };
+  cv.onpointermove = e => { if (!cur) return; const [x, y] = pt(e); if (Math.abs(x - lx) + Math.abs(y - ly) < 3) return; cur.push(x - lx, y - ly); lx = x; ly = y; paint(); };
+  cv.onpointerup = cv.onpointercancel = () => { if (!cur) return; cur = null; d.sent = false; tstore(); paint(); $('sgSt').textContent = '✓ ' + tt('ssigned'); };
+  new ResizeObserver(fit).observe(cv); fit();
+}
+
+// ---- экран ТЗ
+function renderTZ() {
+  const d = TD(), lv = TL && TL.v ? tt('lfrom') + ' ' + String(TL.v).slice(0, 10).split('-').reverse().join('.') : tt('lnone');
+  $('mainT').innerHTML =
+    '<div class="row" style="justify-content:space-between"><h2 style="margin:6px 0 10px">' + esc(tt('tord')) + (d.sent ? ' <small class="ok">· ' + esc(tt('tsentL')) + '</small>' : '') + '</h2>' +
+    '<div class="row"><button class="btn" id="tList">' + esc(tt('tlist')) + '</button><button class="btn" id="tNew">' + esc(tt('tnew')) + '</button></div></div>' +
+    '<div class="pan"><div class="grid">' + fld('t_order', 'order', d.order) + fld('t_client', 'client', d.client) + fld('t_phone', 'phone', d.phone, 'type="tel"') +
+    fld('t_address', 'address', d.address, '', 1) + '<label class="f"><span>' + esc(tt('tby')) + '</span><input id="t_by" value="' + esc(d.by) + '"></label></div>' +
+    '<p class="hint">' + esc(tt('tordH')) + '</p><div class="row" style="margin-top:8px"><button class="btn" id="tFromZ">' + esc(tt('fromZ')) + '</button></div></div>' +
+    '<div class="row" style="justify-content:space-between"><h2>' + esc(tt('items')) + '</h2><button class="btn" id="tAdd">' + esc(tt('iadd')) + '</button></div>' +
+    '<div id="tItems">' + d.items.map(itemHTML).join('') + '</div>' +
+    '<h2>' + esc(tt('sign')) + '</h2><div class="pan"><p class="hint" style="margin-top:0">' + esc(tt('signH')) + '</p>' +
+    '<label class="f"><span>' + esc(tt('signer')) + '</span><input id="t_signer" value="' + esc(d.signer || d.client || '') + '"></label>' +
+    '<canvas id="sg" class="sgc"></canvas><div class="row"><span id="sgSt" class="hint" style="flex:1;margin:0">' + (d.sign && d.sign.s.length ? '✓ ' + esc(tt('ssigned')) : '') + '</span>' +
+    '<button class="btn" id="sgClr">' + esc(tt('sclear')) + '</button></div></div>' +
+    '<p class="hint">' + esc(tt('lists')) + ': ' + esc(lv) + ' · <a href="#" id="tLupd">' + esc(tt('lupd')) + '</a></p>';
+  ['order', 'client', 'phone', 'address', 'by'].forEach(k => $('t_' + k).oninput = e => { d[k] = e.target.value; d.sent = false; if (k === 'by') S.measurer = d.by; tstore(); });
+  $('t_signer').oninput = e => { d.signer = e.target.value; tstore(); };
+  $('mainT').querySelectorAll('details.it').forEach(box => bindItem(box, d.items[+box.dataset.i]));
+  $('tAdd').onclick = () => { d.items.push({ name: '', room: '', qty: 1, tz: {}, open: true }); tstore(); renderTZ(); const l = $('tItems').lastElementChild; if (l) { l.scrollIntoView({ block: 'start' }); l.querySelector('.ii').focus(); } };
+  $('tNew').onclick = () => { const n = tzBlank(); TS.list.unshift(n); TS.cur = n.id; tstore(); renderTZ(); window.scrollTo(0, 0); };
+  $('tList').onclick = tzListDlg;
+  $('tFromZ').onclick = () => fromMeasure(d);
+  $('sgClr').onclick = () => { d.sign = null; tstore(); renderTZ(); };
+  $('tLupd').onclick = e => { e.preventDefault(); loadLists(true); };
+  bindSign($('sg'));
+}
+function fromMeasure(d) {
+  const m = M(); ['order', 'client', 'phone', 'address'].forEach(k => { if (!d[k] && m[k]) d[k] = m[k]; });
+  if (!d.by) d.by = m.measurer || S.measurer || '';
+  const names = [];
+  (m.walls || []).forEach(w => (w.items || []).forEach(it => {
+    const T = TY[it.type]; if (!T || T.k !== 'f') return;
+    const n = /^k_/.test(it.type) || /кух/i.test(T.grp || '') ? 'Кухня' : T.ru;
+    if (!names.includes(n)) names.push(n);
+  }));
+  if (!names.length && m.product) names.push(m.product);
+  names.forEach(n => { if (!d.items.some(x => (x.name || '').toLowerCase() === n.toLowerCase())) d.items.push({ name: n, room: m.room || '', qty: 1, tz: {} }); });
+  tstore(); renderTZ();
+}
+function tzListDlg() {
+  openDlg('<h3 style="margin-top:0">' + esc(tt('tlist')) + '</h3><ul class="list">' + TS.list.map(d => '<li class="' + (d.id === TS.cur ? 'on' : '') + '"><span class="t">' +
+    esc((d.order ? '№ ' + d.order + ' · ' : '') + (d.client || '—')) + '<br><small style="color:var(--mu)">' + esc([d.items.map(i => i.name).filter(Boolean).join(', '), d.date, d.sent ? tt('tsentL') : ''].filter(Boolean).join(' · ')) + '</small></span>' +
+    '<button class="btn" data-o="' + d.id + '">' + esc(t('open')) + '</button><button class="btn dang" data-d="' + d.id + '">✕</button></li>').join('') +
+    '</ul><div class="row" style="margin-top:10px"><button class="btn" id="dX">' + esc(t('close')) + '</button></div>');
+  $('dX').onclick = closeDlg;
+  $('dlgBox').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { TS.cur = b.dataset.o; tstore(); closeDlg(); renderTZ(); });
+  $('dlgBox').querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = tt('tdel'); return; }
+    TS.list = TS.list.filter(d => d.id !== b.dataset.d); if (!TS.list.length) TS.list.push(tzBlank()); if (!TS.list.find(d => d.id === TS.cur)) TS.cur = TS.list[0].id; tstore(); tzListDlg(); renderTZ();
+  });
+}
+function tzPayload() {
+  const d = TD(), items = d.items.filter(i => (i.name || '').trim()).map(i => {
+    const tz = Object.assign({}, i.tz || {}); if (tz.hw) { tz.hw = tz.hw.filter(x => x.b || x.n); if (!tz.hw.length) delete tz.hw; }
+    const o = { name: i.name.trim(), tz }; if (i.room) o.room = i.room; if (+i.qty > 1) o.qty = +i.qty; return o; });
+  const p = { kind: 'tz', v: 1, items };
+  ['order', 'client', 'phone', 'address', 'by', 'date'].forEach(k => { if ((d[k] || '').trim()) p[k] = d[k].trim(); });
+  if (d.sign && d.sign.s.length) { p.sign = d.sign; p.signer = (d.signer || d.client || '').trim(); }
+  return p;
+}
+function tzReady() { const p = tzPayload(); if (!p.items.length || !(p.order || p.client || p.phone)) { msg(tt('tneed'), 1); return null; } return p; }
+async function tzSend() {
+  const p = tzReady(); if (!p) return;
+  const z = await pack(JSON.stringify(p));
+  if (!z) { msg(tt('tbig'), 1); return; }
+  TD().sent = true; tstore();
+  try { TG.sendData(z); } catch (e) { TD().sent = false; tstore(); msg(t('tgonly'), 1); }
+}
+async function tzCopy() {
+  const p = tzReady(); if (!p) return;
+  const raw = JSON.stringify(p), z = await pack(raw), data = z && z.startsWith('Z1:') ? z : raw;
+  try { await navigator.clipboard.writeText(data); msg(t('copied')); }
+  catch (e) { openDlg('<h3>' + esc(t('copy')) + '</h3><pre class="js">' + esc(data) + '</pre><div class="row"><button class="btn" id="dX">' + esc(t('close')) + '</button></div>'); $('dX').onclick = closeDlg; }
+}
+async function tzSaveFile() {
+  const p = tzReady(); if (!p) return;
+  try { await saveFile('ТЗ ' + (p.order || p.client || '') + ' ' + today() + '.json', JSON.stringify(p, null, 1)); msg(t('saved')); } catch (e) { msg(t('nosave'), 1); }
+}
+function setMode(m) {
+  MODE = m; try { sessionStorage.setItem('studiobt.mode', m); } catch (e) { }
+  $('mZ').classList.toggle('on', m === 'z'); $('mT').classList.toggle('on', m === 't');
+  $('mainZ').hidden = m !== 'z'; $('mainT').hidden = m !== 't';
+  $('ttl').textContent = m === 't' ? tt('tttl') : t('ttl');
+  $('bSend').textContent = m === 't' ? tt('tsend') : t('send');
+  if (m === 't') { renderTZ(); if (!TL) loadLists(); }
+  msg();
+}
+$('mZ').onclick = () => setMode('z'); $('mT').onclick = () => setMode('t');
+{ const ob = $('bSend').onclick, oc = $('bCopy').onclick, os = $('bSave').onclick;
+  $('bSend').onclick = e => MODE === 't' ? tzSend() : ob(e);
+  $('bCopy').onclick = e => MODE === 't' ? tzCopy() : oc(e);
+  $('bSave').onclick = e => MODE === 't' ? tzSaveFile() : os(e); }
+{ const oa = all; all = function () { oa(); $('mZ').textContent = tt('mz'); $('mT').textContent = tt('mt'); if (MODE === 't') { $('ttl').textContent = tt('tttl'); $('bSend').textContent = tt('tsend'); renderTZ(); } }; }
+
 langBtns();
 all();
 loadCat();
+loadLists();
+try { if (sessionStorage.getItem('studiobt.mode') === 't') setMode('t'); } catch (e) { }
 (async () => { try { DL = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { DL = null; } })();
 }
 </script>
