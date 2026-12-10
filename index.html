@@ -122,7 +122,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <main id="mainZ">
   <section id="zNone" class="pan empty" hidden></section>
   <div id="zJob" hidden>
-    <div class="row" style="justify-content:space-between"><h2 id="hJob" style="margin:6px 0 10px">Задание на замер</h2><button class="btn" id="bJobs">Мои замеры</button></div>
+    <div class="row" style="justify-content:space-between"><h2 id="hJob" style="margin:6px 0 10px">Задание на замер</h2><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="bNew">+ Новый замер</button><button class="btn" id="bJobs">Мои замеры</button></span></div>
     <div class="pan job" id="jobCard"></div>
     <h2 id="hRooms">Помещения</h2>
     <div class="tabs" id="rtabs"></div>
@@ -295,7 +295,17 @@ const LX = {
     'Pick a measurer — the job goes to them in Telegram at once. Not sure — leave it, the office will assign.'],
   tzNoRoom: ['Добавьте помещение и в нём изделие', 'Xona va unda buyum qo‘shing', 'Otaq və orada məmulat əlavə edin', 'Add a room and an item in it'],
   tzNoNum: ['Укажите номер заказа', 'Buyurtma raqamini kiriting', 'Sifariş nömrəsini daxil edin', 'Enter the order number'],
-  tzNoCli: ['Укажите клиента и телефон', 'Mijoz va telefonni kiriting', 'Müştəri və telefonu daxil edin', 'Enter the client and phone']
+  tzNoCli: ['Укажите клиента и телефон', 'Mijoz va telefonni kiriting', 'Müştəri və telefonu daxil edin', 'Enter the client and phone'],
+  // 10.12: замер без задания — замерщик начинает сам; номер даёт программа, менеджер увязывает с заказом
+  newM: ['+ Новый замер', '+ Yangi o‘lchov', '+ Yeni ölçü', '+ New measuring'], newMT: ['Новый замер', 'Yangi o‘lchov', 'Yeni ölçü', 'New measuring'],
+  newMH: ['Замер без задания: впишите клиента и адрес. Номер замера присвоит программа, а менеджер в офисе увяжет его с заказом.',
+    'Topshiriqsiz o‘lchov: mijoz va manzilni yozing. Raqamni dastur beradi, ofisdagi menejer uni buyurtma bilan bog‘laydi.',
+    'Tapşırıqsız ölçü: müştərini və ünvanı yazın. Nömrəni proqram verəcək, ofisdəki menecer onu sifarişlə əlaqələndirəcək.',
+    'Measuring without a job: enter the client and address. The office program gives it a number and a manager links it to an order.'],
+  needCli: ['Впишите клиента или телефон', 'Mijoz yoki telefonni yozing', 'Müştərini və ya telefonu yazın', 'Enter the client or phone'],
+  selfL: ['без заказа', 'buyurtmasiz', 'sifarişsiz', 'no order yet'], numLater: ['номер — после отправки', 'raqam — yuborilgandan keyin', 'nömrə — göndəriləndən sonra', 'number after sending'],
+  linkedL: ['увязан с заказом', 'buyurtmaga bog‘langan', 'sifarişlə əlaqələndirilib', 'linked to order'], refusedL: ['клиент отказался', 'mijoz voz kechdi', 'müştəri imtina etdi', 'client declined'],
+  create: ['Начать замер', 'O‘lchovni boshlash', 'Ölçüyə başla', 'Start']
 };
 const tx = k => (LX[k] || [k])[LI()] || (LX[k] || [k])[0];
 
@@ -350,9 +360,10 @@ function mergeBot(d) {
         (items || []).forEach(i => { const x = r.items.find(y => y.name.toLowerCase() === String(i[0]).toLowerCase()); if (x) { x.qty = i[1] || x.qty; x.wish = i[2] || x.wish; } else r.items.push({ name: i[0], qty: i[1] || 1, wish: i[2] || '' }); });
       });
     });
-    S.jobs.forEach(j => { if (!seen.has(j.order)) j.gone = true; });
+    S.jobs.forEach(j => { if (!j.self && !seen.has(j.order)) j.gone = true; });
+    (d.mz || []).forEach(([mid, num, st, onum]) => { const j = S.jobs.find(x => x.self && x.mid === mid); if (j) { j.mnum = num; j.mst = st; j.monum = onum || ''; } });
     // старое (отправлено и снято) — через 30 дней убираем
-    S.jobs = S.jobs.filter(j => !(j.gone && j.sent && Date.now() - (j.sentAt || j.got || 0) > 30 * 864e5));
+    S.jobs = S.jobs.filter(j => !((j.gone || (j.self && (j.mst === 'linked' || j.mst === 'refused'))) && j.sent && Date.now() - (j.sentAt || j.got || 0) > 30 * 864e5));
     if (!J() || J().gone) { const a = S.jobs.find(j => !j.gone && !j.sent) || S.jobs.find(j => !j.gone); if (a) { S.cur = a.id; S.room = 0; S.wall = 0; } }
   }
   store();
@@ -360,7 +371,13 @@ function mergeBot(d) {
 const ROLE = () => (S.me && S.me.r) || '';
 
 // ---------- экран замерщика
-function jobState(j) { return j.gone ? tx('gone') : j.sent ? tx('sentL') : j.rooms.some(r => r.plan && r.plan.walls.some(w => wallL(w))) ? tx('workL') : tx('newL'); }
+const jobNo = j => j.order ? '№ ' + j.order : j.mnum ? j.mnum : tx('newMT');
+function jobState(j) {
+  if (j.self && j.mst === 'linked') return tx('linkedL') + (j.monum ? ' ' + j.monum : '');
+  if (j.self && j.mst === 'refused') return tx('refusedL');
+  return jobState0(j);
+}
+function jobState0(j) { return j.gone ? tx('gone') : j.sent ? tx('sentL') : j.rooms.some(r => r.plan && r.plan.walls.some(w => wallL(w))) ? tx('workL') : tx('newL'); }
 function siteFields(pre, s) {
   const o = objTypes(), rp = SITES().repair || [];
   return '<div class="grid">' + SITE_F.map(([k, lk]) => {
@@ -384,19 +401,26 @@ function renderJob() {
   $('zNone').hidden = has; $('zJob').hidden = !has;
   $('bJobs').hidden = !S.jobs.length;
   $('hJob').textContent = tx('job'); $('bJobs').textContent = tx('jobs') + (S.jobs.filter(x => !x.gone && !x.sent).length ? ' (' + S.jobs.filter(x => !x.gone && !x.sent).length + ')' : '');
-  $('zNone').innerHTML = '<h2>' + esc(tx('nojob')) + '</h2><p class="hint" style="font-size:15px">' + esc(tx('nojobH')) + '</p>' + (S.me && S.me.at ? '<p class="hint">' + esc(tx('from')) + ' ' + new Date(S.me.at * 1000).toLocaleString() + '</p>' : '');
+  $('zNone').innerHTML = '<h2>' + esc(tx('nojob')) + '</h2><p class="hint" style="font-size:15px">' + esc(tx('nojobH')) + '</p>' +
+    '<p><button class="btn pri" id="bNew0">' + esc(tx('newM')) + '</button></p><p class="hint">' + esc(tx('newMH')) + '</p>' +
+    (S.me && S.me.at ? '<p class="hint">' + esc(tx('from')) + ' ' + new Date(S.me.at * 1000).toLocaleString() + '</p>' : '');
+  $('bNew0').onclick = newDlg; $('bNew').textContent = tx('newM'); $('bNew').onclick = newDlg;
   if (!has) return;
   const tel = String(j.phone || '').replace(/[^\d+]/g, ''), ck = SITES().site || [];
   $('jobCard').innerHTML =
-    '<div class="jh"><b>№ ' + esc(j.order) + '</b>' + (j.date ? '<span class="dt">📅 ' + esc(fdate(j.date)) + (j.time ? ' · ' + esc(j.time) : '') + '</span>' : '') + (j.gone ? '<span class="tag bad">' + esc(tx('gone')) + '</span>' : j.sent ? '<span class="tag ok">' + esc(tx('sentL')) + '</span>' : '') + '</div>' +
-    '<div class="kv"><span>' + esc(tx('cli')) + '</span><b>' + esc(j.client || '—') + '</b></div>' +
-    (j.phone ? '<div class="kv"><span>' + esc(t('phone')) + '</span><b>' + esc(j.phone) + '</b><a class="btn sm" href="tel:' + esc(tel) + '">' + esc(tx('call')) + '</a></div>' : '') +
-    '<div class="kv"><span>' + esc(tx('adr')) + '</span><b>' + esc(j.address || '—') + '</b>' + (j.address ? '<button class="btn sm" id="jMap">' + esc(tx('map')) + '</button>' : '') + '</div>' +
+    '<div class="jh"><b>' + esc(jobNo(j)) + '</b>' + (j.self ? '<span class="tag">' + esc(tx('selfL')) + (j.mnum ? '' : ' · ' + tx('numLater')) + '</span>' : '') + (j.date ? '<span class="dt">📅 ' + esc(fdate(j.date)) + (j.time ? ' · ' + esc(j.time) : '') + '</span>' : '') + (j.gone ? '<span class="tag bad">' + esc(tx('gone')) + '</span>' : j.sent ? '<span class="tag ok">' + esc(tx('sentL')) + '</span>' : '') + '</div>' +
+    (j.self ? '<div class="grid" style="margin:6px 0"><label class="f"><span>' + esc(tx('cli')) + '</span><input id="jCli" value="' + esc(j.client || '') + '"></label>' +
+      '<label class="f"><span>' + esc(t('phone')) + '</span><input id="jPh" type="tel" inputmode="tel" value="' + esc(j.phone || '') + '"></label>' +
+      '<label class="f" style="grid-column:1/-1"><span>' + esc(tx('adr')) + '</span><input id="jAdr" value="' + esc(j.address || '') + '"></label></div>' : '') +
+    (j.self ? '' : '<div class="kv"><span>' + esc(tx('cli')) + '</span><b>' + esc(j.client || '—') + '</b></div>') +
+    (j.phone && !j.self ? '<div class="kv"><span>' + esc(t('phone')) + '</span><b>' + esc(j.phone) + '</b><a class="btn sm" href="tel:' + esc(tel) + '">' + esc(tx('call')) + '</a></div>' : '') +
+    (j.self ? '' : '<div class="kv"><span>' + esc(tx('adr')) + '</span><b>' + esc(j.address || '—') + '</b>' + (j.address ? '<button class="btn sm" id="jMap">' + esc(tx('map')) + '</button>' : '') + '</div>') +
     (j.mgr ? '<div class="kv"><span>' + esc(tx('mgr')) + '</span><b>' + esc(j.mgr) + (j.mphone ? ' · ' + esc(j.mphone) : '') + '</b>' + (j.mphone ? '<a class="btn sm" href="tel:' + esc(String(j.mphone).replace(/[^\d+]/g, '')) + '">📞</a>' : '') + '</div>' : '') +
     (j.wish ? '<div class="wish">💬 ' + esc(j.wish) + '</div>' : '') +
     '<details class="sec" id="jSite"' + (siteLine(j.site) ? '' : ' open') + '><summary>' + esc(tx('obj')) + ': <span class="mu" id="jSiteL">' + esc(siteLine(j.site) || '—') + '</span></summary>' + siteFields('js_', j.site) + '</details>' +
     '<details class="sec" id="jChk"><summary>' + esc(tx('chkSite')) + ' <span class="mu" id="jChkN">' + cnt(ck, j.chk) + '</span></summary>' + checkList(ck, j.chk) + '</details>';
   if ($('jMap')) $('jMap').onclick = () => openUrl('https://yandex.uz/maps/?text=' + encodeURIComponent(j.address));
+  [['jCli', 'client'], ['jPh', 'phone'], ['jAdr', 'address']].forEach(([id, k]) => { if ($(id)) $(id).oninput = e => { j[k] = e.target.value; j.sent = false; store(); msg(); }; });
   bindSite($('jSite'), j.site, () => { $('jSiteL').textContent = siteLine(j.site) || '—'; store(); });
   bindChecks($('jChk'), ck, j.chk, () => $('jChkN').textContent = cnt(ck, j.chk));
   renderRooms();
@@ -445,12 +469,31 @@ function addRoomDlg() {
   $('dlgBox').querySelectorAll('[data-r]').forEach(b => b.onclick = () => add(b.dataset.r, b.dataset.r));
   $('dOk').onclick = () => add($('dRoom').value); $('dX').onclick = closeDlg;
 }
+function newDlg() {
+  const o = objTypes();
+  openDlg('<h3 style="margin-top:0">' + esc(tx('newMT')) + '</h3><p class="hint">' + esc(tx('newMH')) + '</p><div class="grid">' +
+    '<label class="f"><span>' + esc(tx('cli')) + '</span><input id="nCli" autocomplete="off"></label>' +
+    '<label class="f"><span>' + esc(t('phone')) + '</span><input id="nPh" type="tel" inputmode="tel" placeholder="+998"></label>' +
+    '<label class="f" style="grid-column:1/-1"><span>' + esc(tx('adr')) + '</span><input id="nAdr"></label>' +
+    '<label class="f"><span>' + esc(tx('sObj')) + '</span><select id="nObj"><option></option>' + o.map(x => '<option>' + esc(x) + '</option>').join('') + '</select></label></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn pri" id="nOk">' + esc(tx('create')) + '</button><button class="btn" id="dX">' + esc(t('cancel')) + '</button></div><p class="hint" id="nErr" style="color:var(--ac)"></p>');
+  $('dX').onclick = closeDlg; setTimeout(() => $('nCli').focus(), 50);
+  $('nOk').onclick = () => {
+    const c = $('nCli').value.trim(), p = $('nPh').value.trim();
+    if (!c && !p) { $('nErr').textContent = tx('needCli'); $('nCli').focus(); return; }
+    const d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const j = { id: uid(), self: true, mid: 'm' + Date.now().toString(36) + uid(), order: '', mnum: '', client: c, phone: p, address: $('nAdr').value.trim(), date: iso, time: '',
+      site: $('nObj').value ? { obj: $('nObj').value } : {}, mgr: '', mphone: '', wish: '', got: Date.now(), sent: false, gone: false, chk: {}, rooms: [] };
+    S.jobs.unshift(j); S.cur = j.id; S.room = 0; S.wall = 0; store(); closeDlg(); all(); window.scrollTo(0, 0);
+    setTimeout(addRoomDlg, 150);      // сразу — выбор помещения
+  };
+}
 function jobsDlg() {
   openDlg('<h3 style="margin-top:0">' + esc(tx('jobs')) + '</h3><ul class="list">' + S.jobs.map(j => '<li class="' + (j.id === S.cur ? 'on' : '') + '"><span class="t">' +
-    esc('№ ' + j.order + ' · ' + (j.client || '')) + '<br><small class="mu">' + esc([j.date ? fdate(j.date) + (j.time ? ' ' + j.time : '') : '', j.address, j.rooms.map(r => r.name).join(', '), jobState(j)].filter(Boolean).join(' · ')) + '</small></span>' +
-    '<button class="btn" data-o="' + j.id + '">' + esc(t('open')) + '</button>' + (j.gone ? '<button class="btn dang" data-d="' + j.id + '">✕</button>' : '') + '</li>').join('') +
-    '</ul><div class="row" style="margin-top:10px"><button class="btn" id="dX">' + esc(t('close')) + '</button></div>');
-  $('dX').onclick = closeDlg;
+    esc(jobNo(j) + ' · ' + (j.client || '')) + '<br><small class="mu">' + esc([j.date ? fdate(j.date) + (j.time ? ' ' + j.time : '') : '', j.address, j.rooms.map(r => r.name).join(', '), jobState(j)].filter(Boolean).join(' · ')) + '</small></span>' +
+    '<button class="btn" data-o="' + j.id + '">' + esc(t('open')) + '</button>' + (j.gone || (j.self && !j.sent && !j.mnum) ? '<button class="btn dang" data-d="' + j.id + '">✕</button>' : '') + '</li>').join('') +
+    '</ul><div class="row" style="margin-top:10px"><button class="btn pri" id="dNew">' + esc(tx('newM')) + '</button><button class="btn" id="dX">' + esc(t('close')) + '</button></div>');
+  $('dX').onclick = closeDlg; $('dNew').onclick = newDlg;
   $('dlgBox').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { S.cur = b.dataset.o; S.room = 0; S.wall = 0; EDIT = null; store(); closeDlg(); all(); window.scrollTo(0, 0); });
   $('dlgBox').querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
     if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = t('sure'); return; }
@@ -715,7 +758,7 @@ function exportJSON(j, r) {
   const names = n === 4 ? ['Стена лицевая', 'Стена правая', 'Стена противоположная', 'Стена левая'] : ws.map((w, i) => i === 0 ? 'Стена лицевая' : i === 1 ? 'Стена правая' : i === n - 1 ? 'Стена левая' : 'Стена ' + (i + 1));
   const N = v => num(v);
   return {
-    name: [j.order, r.name].filter(Boolean).join(' '), address: j.address, date: today(), height: N(m.height) || 2700, thick: WALL_TH, plinth: m.pl === false ? null : { h: N(m.plh) || 80, t: N(m.plt) || 16 },
+    name: [j.order || j.mnum, r.name].filter(Boolean).join(' '), address: j.address, date: today(), height: N(m.height) || 2700, thick: WALL_TH, plinth: m.pl === false ? null : { h: N(m.plh) || 80, t: N(m.plt) || 16 },
     walls: ws.map((w, i) => ({ name: names[i], length: wallL(w) || null, len3: (w.len3 || []).map(N).filter(v => v != null), height: N(w.h), angle: N(w.angle) ?? 90,
       lean: Math.abs(N(w.lean) || 0) ? (w.leanOut ? -1 : 1) * Math.abs(N(w.lean)) : 0,
       items: (w.items || []).filter(it => (TY[it.type] || {}).k !== 'f' || placedIn(it, w, m)).map(it => (TY[it.type] || {}).k === 'f' ? (function () {
@@ -724,7 +767,7 @@ function exportJSON(j, r) {
           ex: { furn: 1, name: TY[it.type] ? TY[it.type].ru : it.type, zone: TY[it.type] ? (TY[it.type].grp || (G.find(g => g[3].some(x => x[0] === it.type)) || ['Мебель: прочее'])[0].replace(/^Мебель: /, '')) : '', left: Math.round(g.x0), right: Math.round(Lw - g.x0 - g.w), floor: Math.round(g.y0), top: !!it.top, gapTop: it.top ? (N(it.gt) || 0) : Math.round(Hw - g.y0 - g.h) } };
       })() : ({ type: it.type, w: N(it.w), h: N(it.h), x: N(it.x), y: it.top ? null : N(it.y), fromRight: !!it.fromRight, d: N(it.d), note: it.note || '',
         ex: { top: !!it.top, count: Math.max(1, Math.round(N(it.count) || 1)), sill: N(it.sill) } })) })),
-    studiobt: { v: 2, app: 'Studio BT Замер', order: j.order, product: r.name, room: r.name, items: r.items.map(i => i.name), client: j.client, phone: j.phone, measurer: (S.me && S.me.n) || '', note: m.note, front: 'Стена лицевая' }
+    studiobt: { v: 2, app: 'Studio BT Замер', order: j.order || j.mnum || '', product: r.name, room: r.name, items: r.items.map(i => i.name), client: j.client, phone: j.phone, measurer: (S.me && S.me.n) || '', note: m.note, front: 'Стена лицевая' }
   };
 }
 const placedIn = (it, w, m) => { const g = fgeom(it, wallL(w) || 3000, num(w.h) || num(m.height) || 2700); return g.w > 0 && g.h > 0; };
@@ -739,9 +782,10 @@ function zamerPayload(j, rooms, part) {
     if (cl.length) o.checked = cl;
     return o; }) };
   if (part) { p.part = part; p.last = part[0] === part[1]; } else p.last = true;
+  if (j.self) p.free = { mid: j.mid, client: j.client || '', phone: j.phone || '', address: j.address || '', date: j.date || '' };
   return p;
 }
-const fname = (j, r) => ('Замер ' + [j.order, r ? r.name : '', today()].filter(Boolean).join(' ')).replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.json';
+const fname = (j, r) => ('Замер ' + [j.order || j.mnum || j.client, r ? r.name : '', today()].filter(Boolean).join(' ')).replace(/[\\/:*?"<>|]+/g, ' ').trim() + '.json';
 let MSGT = null;
 function msg(text, bad) {
   const el = $('msg');
@@ -750,7 +794,7 @@ function msg(text, bad) {
   if (MODE === 't') { const d = TD(), n = tzItems(d).length; el.textContent = (d.order ? '№ ' + d.order + ' · ' : '') + (d.client || '') + (n ? ' · ' + tt('items').toLowerCase() + ': ' + n : ''); return; }
   const j = J(); if (!j) { el.textContent = ''; return; }
   const rs = j.rooms.filter(r => !roomDone(r)).map(r => r.name);
-  el.textContent = '№ ' + j.order + (rs.length ? ' · ' + tx('noWalls').toLowerCase() + rs.join(', ') : ' · ' + j.rooms.length + ' ' + tx('rooms').toLowerCase());
+  el.textContent = jobNo(j) + (rs.length ? ' · ' + tx('noWalls').toLowerCase() + rs.join(', ') : ' · ' + j.rooms.length + ' ' + tx('rooms').toLowerCase());
 }
 function zReady() {
   const j = J(); if (!j) return null;
