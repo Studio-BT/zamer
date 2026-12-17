@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" data-app="t">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio BT ТЗ</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css?v=20261218">
+</head>
+<body>
+<header>
+  <div class="logo">STUDIO <b>BT</b></div>
+  <h1 id="ttl">ТЗ</h1>
+  <div class="tg" role="group" aria-label="Язык"><button id="lru" class="on">RU</button><button id="luz">UZ</button><button id="laz">AZ</button><button id="len">EN</button></div>
+</header>
+<nav class="mode" id="nav" hidden><button id="mZ" class="on">📐 Замер</button><button id="mT">📝 ТЗ</button></nav>
+<main id="noAcc" hidden></main>
+<div id="app" hidden>
+<main id="mainT" hidden></main>
+<main id="mainZ">
+  <section id="zNone" class="pan empty" hidden></section>
+  <div id="zJob" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="hJob" style="margin:6px 0 10px">Задание на замер</h2><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="bNew">+ Новый замер</button><button class="btn" id="bJobs">Мои замеры</button></span></div>
+    <div class="pan job" id="jobCard"></div>
+    <h2 id="hRooms">Помещения</h2>
+    <div class="tabs" id="rtabs"></div>
+    <div class="pan" id="roomTop" style="margin-top:10px"></div>
+    <div id="roomBody">
+      <div class="cols">
+        <div class="sticky">
+          <h2 id="hPlan">План помещения</h2>
+          <div class="fig" id="fig"><svg id="plan" role="img" aria-label="План"></svg></div>
+          <div class="st" id="stPlan"></div>
+          <div class="pan grid" style="margin-top:12px" id="fRoom"></div>
+        </div>
+        <div>
+          <h2 id="hWalls">Стены</h2>
+          <div class="hint" id="hWallsH"></div>
+          <div class="tabs" id="tabs" style="margin-top:8px"></div>
+          <div class="pan" id="wall" style="margin-top:10px"></div>
+        </div>
+      </div>
+      <h2 id="hNote">Примечания</h2>
+      <textarea id="note"></textarea>
+    </div>
+    <p class="hint" id="hStore"></p>
+  </div>
+</main>
+</div>
+<div class="bar" id="bar" hidden>
+  <div class="msg" id="msg"></div>
+  <button class="btn" id="bCopy">Копировать</button>
+  <button class="btn" id="bSave">Сохранить файл</button>
+  <button class="btn pri" id="bSend">Отправить в бот</button>
+</div>
+<div class="dlg" id="dlg"><div class="box" id="dlgBox"></div></div>
+<script src="app.js?v=20261218"></script>
+</body>
+</html>
