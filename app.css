@@ -97,3 +97,4 @@ details.sec{border-top:1px solid var(--ln);margin-top:12px;padding-top:8px}detai
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tabs .add{border-style:dashed}.btn.sm{min-height:36px;padding:6px 10px;font-size:14px}
 .items li small.mu{display:inline}.empty{margin-top:8px}.empty h2{margin-top:4px}
+.seg button+button{border-left:0}.seg button:not(:first-child):not(:last-child){border-radius:0}
